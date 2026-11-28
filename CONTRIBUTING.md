@@ -20,6 +20,10 @@ CI runs `npm run build` and fails if `dist/vedurkort-weather-card.js` does not m
 
 Docs-only or workflow-only changes that do not touch `src/` do not require a `dist/` update.
 
+## Naming
+
+The card is called Skyline Weather Card (formerly Veðurkort). The bundle filename `dist/vedurkort-weather-card.js` and the repository name are intentionally unchanged, because existing Lovelace resources and HACS installs depend on them. Do not rename them. The legacy card type `custom:vedurkort-weather-card` must stay registered as a silent alias of `custom:skyline-weather-card`.
+
 ## Releases
 
 Tag releases from `main` only after the merged commit includes an up-to-date `dist/`. If a release was tagged without a rebuilt bundle, publish a new patch version rather than moving an existing tag.

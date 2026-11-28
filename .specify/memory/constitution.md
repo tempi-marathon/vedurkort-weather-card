@@ -1,4 +1,7 @@
-# Veðurkort Weather Card Constitution
+# Skyline Weather Card Constitution
+
+The card was formerly named Veðurkort Weather Card. The repository and bundle keep the original
+name on purpose (see Distribution & Security Constraints).
 
 ## Core Principles
 
@@ -12,6 +15,12 @@
 - Removing support for a legacy key, or changing the meaning of an existing key, is a breaking
   change. It requires a MAJOR release and a migration note in the docs.
 - Every migration MUST have a unit test that covers the legacy input.
+- Registered card type identifiers are part of the configuration contract. The primary type is
+  `custom:skyline-weather-card`. The legacy type `custom:vedurkort-weather-card` MUST stay
+  registered as an alias of it, behaving identically and silently (no deprecation warnings in the
+  console, dashboard or editor), indefinitely.
+- Removing a registered card type is a breaking change. It requires a MAJOR release and a
+  migration note in the docs.
 
 Rationale: users' dashboards are stored YAML/JSON we cannot edit. A silent break shows up as a
 broken card on someone's wall display.
@@ -73,6 +82,10 @@ everyone in the home.
   minimum, because everything is bundled into the file users download.
 - **Bundle integrity**: `dist/vedurkort-weather-card.js` is the release artifact HACS installs.
   It is committed, and it MUST exactly match `npm run build` output for the committed `src/`.
+- **Naming stability**: after the rename to Skyline Weather Card, the bundle filename
+  `dist/vedurkort-weather-card.js` and the repository name `vedurkort-weather-card` are
+  intentionally unchanged, because Lovelace resources and HACS installs depend on them. They MUST
+  NOT be renamed without a documented migration that keeps existing installs working.
 - **Assets & licensing**: icons and other bundled assets MUST be under an MIT-compatible license
   and credited in `NOTICE` / `docs/08-credits.md`.
 - **Security**: the card MUST NOT make network requests beyond the Home Assistant connection it
@@ -107,4 +120,4 @@ everyone in the home.
 - Reviewers MUST check PRs against these principles. Any exception MUST be justified in the PR
   description and kept as small as possible.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-30 | **Last Amended**: 2026-10-30
+**Version**: 1.1.0 | **Ratified**: 2026-10-30 | **Last Amended**: 2026-11-28
