@@ -524,13 +524,18 @@ export function formatConditionLabel(
   return hass.formatEntityState?.(entity, condition) ?? raw;
 }
 
+/** `toFixed` keeps the sign of values that round to zero ("-0"); drop it. */
+function toFixedUnsigned(value: number, decimals: number): string {
+  return value.toFixed(decimals).replace(/^-(0(\.0+)?)$/, "$1");
+}
+
 export function formatTemp(
   value: number | null | undefined,
   unit: string,
   decimals = 0,
 ): string {
   if (value == null || Number.isNaN(value)) return "—";
-  return `${value.toFixed(decimals)}${unit}`;
+  return `${toFixedUnsigned(value, decimals)}${unit}`;
 }
 
 export function formatTime(iso: string | null, language?: string): string {
@@ -551,7 +556,7 @@ export function formatNumber(
   decimals = 0,
 ): string | null {
   if (value == null || Number.isNaN(value)) return null;
-  return `${value.toFixed(decimals)}${suffix}`;
+  return `${toFixedUnsigned(value, decimals)}${suffix}`;
 }
 
 export function formatPrecip(
