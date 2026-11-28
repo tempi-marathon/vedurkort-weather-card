@@ -3,6 +3,8 @@ import type { VedurkortCardConfig } from "../config";
 import type { HassEntity, HomeAssistant } from "../types";
 import {
   fetchForecastOnce,
+  formatNumber,
+  formatTemp,
   getWeatherSnapshot,
   isDaytimeAt,
   isDaytimeForHourlyColumn,
@@ -334,5 +336,56 @@ describe("fetchForecastOnce", () => {
 
     const items = await fetchForecastOnce(hass, "weather.home", "daily");
     expect(items).toEqual(legacy);
+  });
+});
+
+describe("formatTemp", () => {
+  it("never shows a minus sign on a value that rounds to zero", () => {
+    expect(formatTemp(-0.1, "°C")).toBe("0°C");
+    expect(formatTemp(-0.4, "°C")).toBe("0°C");
+    expect(formatTemp(0.2, "°C")).toBe("0°C");
+    expect(formatTemp(0, "°C")).toBe("0°C");
+    expect(formatTemp(-0, "°C")).toBe("0°C");
+  });
+
+  it("keeps the sign on values that round to non-zero", () => {
+    expect(formatTemp(-0.6, "°C")).toBe("-1°C");
+    expect(formatTemp(-12.3, "°C")).toBe("-12°C");
+    expect(formatTemp(5.4, "°C")).toBe("5°C");
+  });
+
+  it("handles decimals", () => {
+    expect(formatTemp(-0.04, "°C", 1)).toBe("0.0°C");
+    expect(formatTemp(-0.004, "°C", 2)).toBe("0.00°C");
+    expect(formatTemp(-0.14, "°C", 1)).toBe("-0.1°C");
+  });
+
+  it("returns a placeholder for missing values", () => {
+    expect(formatTemp(null, "°C")).toBe("—");
+    expect(formatTemp(undefined, "°C")).toBe("—");
+    expect(formatTemp(Number.NaN, "°C")).toBe("—");
+  });
+});
+
+describe("formatNumber", () => {
+  it("never shows a minus sign on a value that rounds to zero", () => {
+    expect(formatNumber(-0.1, "°F")).toBe("0°F");
+    expect(formatNumber(-0.3, "°F")).toBe("0°F");
+    expect(formatNumber(-0.04, "°C", 1)).toBe("0.0°C");
+  });
+
+  it("keeps the sign on values that round to non-zero", () => {
+    expect(formatNumber(-0.6, "°F")).toBe("-1°F");
+    expect(formatNumber(-7, "°C")).toBe("-7°C");
+  });
+
+  it("leaves other values unchanged", () => {
+    expect(formatNumber(45, "%")).toBe("45%");
+    expect(formatNumber(0, "")).toBe("0");
+  });
+
+  it("returns null for missing values", () => {
+    expect(formatNumber(null)).toBeNull();
+    expect(formatNumber(Number.NaN)).toBeNull();
   });
 });
