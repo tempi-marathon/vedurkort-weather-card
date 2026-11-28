@@ -26,7 +26,7 @@ const hass = {
 };
 
 async function mount(config: Record<string, unknown>) {
-  const el = document.createElement("vedurkort-weather-card") as CardEl;
+  const el = document.createElement("skyline-weather-card") as CardEl;
   el.hass = hass;
   el.setConfig({
     entity: "weather.home",

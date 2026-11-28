@@ -1,6 +1,6 @@
 # 4. Weather alerts
 
-Veðurkort can show official weather warnings alongside current conditions. The card **does not fetch alerts itself** — it reads Home Assistant entities from an alerts integration you install separately.
+Skyline can show official weather warnings alongside current conditions. The card **does not fetch alerts itself** — it reads Home Assistant entities from an alerts integration you install separately.
 
 Alerts are optional and **off by default** (`show_alerts: false`). Existing cards are unchanged until you enable them.
 
@@ -39,7 +39,7 @@ When a **red / extreme** warning is **currently active**, the card switches to t
 | **[CAP Alerts](https://github.com/seevee/cap_alerts)** (recommended) | Multiple concurrent alerts across **EU/Europe**, North America, and other regions | HACS custom integration |
 | **[MeteoAlarm](https://www.home-assistant.io/integrations/meteoalarm/)** (built-in) | Simple **EU/Europe** setup when you only need **one alert at a time** | Settings → Integrations |
 
-CAP Alerts creates one Home Assistant sensor per active alert under a device. Point Veðurkort at that **device** (`alerts_device`) so all current warnings are picked up automatically.
+CAP Alerts creates one Home Assistant sensor per active alert under a device. Point Skyline at that **device** (`alerts_device`) so all current warnings are picked up automatically.
 
 The card never calls alert APIs directly — only Home Assistant entity state (and the device registry for CAP discovery).
 
@@ -60,7 +60,7 @@ The card never calls alert APIs directly — only Home Assistant entity state (a
 Install CAP Alerts with the MeteoAlarm provider for your country/region, then:
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.home
 show_current: true
 show_alerts: true
@@ -72,7 +72,7 @@ Find the device id in **Settings → Devices → CAP Alerts** (or let the editor
 ### Europe MeteoAlarm YAML example
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.home
 show_current: true
 show_alerts: true
@@ -85,7 +85,7 @@ alerts_entities:
 If current weather is hidden but alerts are enabled, the strip still renders in its own section:
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.home
 show_current: false
 show_alerts: true

@@ -81,7 +81,7 @@ import {
   subscribeForecast,
 } from "./weather/adapter";
 
-@customElement("vedurkort-weather-card")
+@customElement("skyline-weather-card")
 export class VedurkortWeatherCard extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
@@ -179,7 +179,7 @@ export class VedurkortWeatherCard extends LitElement {
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     await import("./editor");
     return document.createElement(
-      "vedurkort-weather-card-editor",
+      "skyline-weather-card-editor",
     ) as LovelaceCardEditor;
   }
 
@@ -1711,8 +1711,17 @@ export class VedurkortWeatherCard extends LitElement {
   static styles = cardStyles;
 }
 
+/**
+ * Legacy tag so existing `type: custom:vedurkort-weather-card` configs keep
+ * working after the rename to Skyline Weather Card. A custom element class can
+ * only be registered once, hence the subclass.
+ */
+@customElement("vedurkort-weather-card")
+export class VedurkortWeatherCardLegacy extends VedurkortWeatherCard {}
+
 declare global {
   interface HTMLElementTagNameMap {
-    "vedurkort-weather-card": VedurkortWeatherCard;
+    "skyline-weather-card": VedurkortWeatherCard;
+    "vedurkort-weather-card": VedurkortWeatherCardLegacy;
   }
 }

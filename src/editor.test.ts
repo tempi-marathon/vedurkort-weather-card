@@ -25,7 +25,7 @@ const hass = {
 };
 
 async function mount(config: Record<string, unknown>) {
-  const el = document.createElement("vedurkort-weather-card-editor") as EditorEl;
+  const el = document.createElement("skyline-weather-card-editor") as EditorEl;
   el.hass = hass;
   el.setConfig({ entity: "weather.home", ...config });
   document.body.appendChild(el);
@@ -194,5 +194,19 @@ describe("editor forecast tabs", () => {
     def.dispatchEvent(new Event("change"));
     await el.updateComplete;
     expect(events.at(-1)!.forecast_tabs_default).toBe("daily");
+  });
+
+  it("keeps the legacy card type when saving a change", async () => {
+    const { root, events, el } = await mount({
+      type: "custom:vedurkort-weather-card",
+    });
+    const sel = root.querySelector<HTMLSelectElement>(
+      'select[data-config="layout"]',
+    )!;
+    sel.value = "compact";
+    sel.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+    expect(events.at(-1)!.layout).toBe("compact");
+    expect(events.at(-1)!.type).toBe("custom:vedurkort-weather-card");
   });
 });

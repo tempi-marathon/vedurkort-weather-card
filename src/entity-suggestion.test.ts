@@ -26,7 +26,7 @@ describe("getWeatherEntitySuggestion", () => {
 
     expect(result).not.toBeNull();
     expect(result!.config).toMatchObject({
-      type: "custom:vedurkort-weather-card",
+      type: "custom:skyline-weather-card",
       entity: "weather.home",
       show_current: true,
       background: "animated",

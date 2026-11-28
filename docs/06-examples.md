@@ -21,7 +21,7 @@ Option reference: [2. Configuration](02-configuration.md)
 ## Daily forecast only
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: false
 daily:
@@ -32,7 +32,7 @@ daily:
 ## Daily forecast as modal
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: true
 daily:
@@ -43,7 +43,7 @@ daily:
 ## Current weather only
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: true
 icon_style: fill
@@ -61,7 +61,7 @@ show_cloud_coverage: true
 ## Current + daily forecast
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: true
 daily:
@@ -76,7 +76,7 @@ daily:
 ## Current + daily + hourly
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: true
 daily:
@@ -91,7 +91,7 @@ hourly:
 ## With weather alerts (CAP Alerts device)
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: true
 show_alerts: true
@@ -103,7 +103,7 @@ Full alerts guide: [4. Weather alerts](04-alerts.md)
 ## With weather alerts (Europe MeteoAlarm)
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: true
 show_alerts: true
@@ -114,7 +114,7 @@ alerts_entities:
 ## With pollen
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.home
 show_current: true
 show_pollen: true
@@ -126,7 +126,7 @@ Full pollen guide: [5. Pollen](05-pollen.md)
 ## Sensor overrides
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 show_current: true
 temperature_entity: sensor.outdoor_temperature
@@ -142,7 +142,7 @@ When attributes are missing from your weather integration, see [3. Usage — att
 Create an `input_select` whose options are HA condition strings (`sunny`, `rainy`, `pouring`, `hail`, …), then:
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.forecast_thuis
 background: animated
 condition_entity: input_select.weather_scene_test
