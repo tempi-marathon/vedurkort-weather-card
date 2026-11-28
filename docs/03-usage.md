@@ -38,7 +38,7 @@ Hold and double-tap actions on the current-weather block are optional (`hold_act
 
 ## Weather attributes & sensor overrides
 
-Not every weather integration exposes every attribute. Veðurkort reads values from the `weather.*` entity when present, and otherwise from optional override sensors.
+Not every weather integration exposes every attribute. Skyline reads values from the `weather.*` entity when present, and otherwise from optional override sensors.
 
 | Attribute | Typical weather attr | Notes |
 | --- | --- | --- |

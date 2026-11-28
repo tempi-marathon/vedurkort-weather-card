@@ -20,7 +20,7 @@ export function getWeatherEntitySuggestion(
 
   return {
     config: {
-      type: "custom:vedurkort-weather-card",
+      type: "custom:skyline-weather-card",
       entity: entityId,
       ...DEFAULT_CONFIG,
       background: "animated",

@@ -1,4 +1,4 @@
-# Veðurkort Weather Card
+# Skyline Weather Card
 
 [![HACS](https://img.shields.io/badge/HACS-41BDF5?style=for-the-badge&logo=homeassistantcommunitystore&logoColor=white)](https://hacs.xyz/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Lovelace-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
@@ -6,11 +6,11 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Buy me a coffee](https://img.shields.io/badge/Donate-Buy%20me%20a%20coffee-red?style=for-the-badge&logo=kofi)]([https://www.buymeacoffee.com/clooos](https://ko-fi.com/tempi_marathon/tip))
 
-**Veðurkort** is Icelandic for “weather card” / “weather map”. Pronounced roughly *VEH-thur-kort* (ð like the *th* in *weather*).
+> **Formerly Veðurkort Weather Card.** Existing `custom:vedurkort-weather-card` configs keep working unchanged; new setups should use `custom:skyline-weather-card`. (Veðurkort is Icelandic for “weather card”.)
 
 Home Assistant Lovelace weather card with **[Meteocons](https://meteocons.com/)** icons, optional CSS weather backgrounds, and Chart.js daily/hourly forecasts.
 
-**Custom type:** `custom:vedurkort-weather-card`
+**Custom type:** `custom:skyline-weather-card` (the legacy `custom:vedurkort-weather-card` still works)
 
 | Daily tab | Hourly tab | Icon style | Pressure sheet | Fog |
 | --- | --- | --- | --- | --- |
@@ -37,11 +37,11 @@ Home Assistant Lovelace weather card with **[Meteocons](https://meteocons.com/)*
 
 **Home Assistant 2023.9+** recommended for live forecasts (`weather/subscribe_forecast`).
 
-[![Open Veðurkort Weather Card on Home Assistant Community Store (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tempi-marathon&repository=vedurkort-weather-card&category=plugin)
+[![Open Skyline Weather Card on Home Assistant Community Store (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tempi-marathon&repository=vedurkort-weather-card&category=plugin)
 
-1. Open HACS → search for **Veðurkort Weather Card**, or use the button above
+1. Open HACS → search for **Skyline Weather Card**, or use the button above
 2. Download / install the card
-3. Reload the browser (or refresh Lovelace resources), then **Add card** and search for **Veðurkort**
+3. Reload the browser (or refresh Lovelace resources), then **Add card** and search for **Skyline**
 
 On **Home Assistant 2026.11+**, install from **Settings → Marketplace**; the same button opens Marketplace after you upgrade.
 

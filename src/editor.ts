@@ -100,7 +100,7 @@ const CHIP_EDITOR: Record<
   pollen: { key: null, label: "pollen", attrs: [] },
 };
 
-@customElement("vedurkort-weather-card-editor")
+@customElement("skyline-weather-card-editor")
 export class VedurkortWeatherCardEditor extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config!: VedurkortEditorConfig;
@@ -1527,7 +1527,7 @@ export class VedurkortWeatherCardEditor extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "vedurkort-weather-card-editor": VedurkortWeatherCardEditor;
+    "skyline-weather-card-editor": VedurkortWeatherCardEditor;
     "ha-selector": HTMLElement;
   }
 }

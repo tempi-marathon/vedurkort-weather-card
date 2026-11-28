@@ -10,7 +10,7 @@ See also: [3. Usage](03-usage.md) · [4. Weather alerts](04-alerts.md) · [5. Po
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `type` | string | **Required** | Must be `custom:vedurkort-weather-card`. |
+| `type` | string | **Required** | Must be `custom:skyline-weather-card` (the legacy `custom:vedurkort-weather-card` is still accepted). |
 | `entity` | string | **Required** | A `weather.*` entity. |
 | `name` | string | none | Override the location/title. Falls back to the entity friendly name. |
 | `show_name` | boolean | `true` | Show the location/title header at the top of the card. |
@@ -84,7 +84,7 @@ Without smart chips, the detail chips show in `chip_order`. In the visual editor
 <img src="https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-editor-chips.png" alt="Editor: reorderable detail chip list" width="420">
 
 ```yaml
-type: custom:vedurkort-weather-card
+type: custom:skyline-weather-card
 entity: weather.home
 show_sun: true
 show_wind: true

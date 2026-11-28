@@ -1,4 +1,4 @@
-/** Pollen types for the Veðurkort card (reads ha-pollen entities). */
+/** Pollen types for the Skyline Weather Card (reads ha-pollen entities). */
 
 export type PollenLevelLabel = "none" | "low" | "medium" | "high";
 

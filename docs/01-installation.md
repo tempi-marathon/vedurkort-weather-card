@@ -10,14 +10,14 @@
 
 Use HACS today, or Marketplace on Home Assistant 2026.11+. The button below opens HACS now and Marketplace after you upgrade.
 
-[![Open Veðurkort Weather Card on Home Assistant Community Store (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tempi-marathon&repository=vedurkort-weather-card&category=plugin)
+[![Open Skyline Weather Card on Home Assistant Community Store (HACS).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tempi-marathon&repository=vedurkort-weather-card&category=plugin)
 
 1. If you are on **Home Assistant ≤2026.10** and HACS is not installed yet, follow [HACS download](https://hacs.xyz/docs/use/download/download/) and [basic configuration](https://hacs.xyz/docs/configuration/basic)
 2. Open **HACS** in the sidebar (or **Settings → Marketplace** on 2026.11+), or click the blue button above
-3. Search for **Veðurkort Weather Card**
+3. Search for **Skyline Weather Card**
 4. Click **Download** / install
 5. Reload the browser (or refresh Lovelace resources) — usually no Home Assistant restart
-6. Go to a dashboard → edit → **Add card** and search for **Veðurkort**
+6. Go to a dashboard → edit → **Add card** and search for **Skyline**
 
 HACS and Marketplace register the dashboard resource automatically (Marketplace always does). If you pin the URL in YAML yourself:
 
@@ -32,7 +32,7 @@ If the card does not appear, hard-refresh or clear your browser/app cache on eac
 2. Edit a dashboard → three-dot menu → **Manage resources** → **Add resource**
 3. URL: `/local/vedurkort-weather-card.js` (optionally add `?v=1` and bump it after updates)
 4. Type: **JavaScript Module** → Create
-5. Refresh the page, then **Add card** and search for **Veðurkort**
+5. Refresh the page, then **Add card** and search for **Skyline**
 
 After updating the file manually, bump the `?v=` query string or hard-refresh so browsers pick up the new bundle.
 
