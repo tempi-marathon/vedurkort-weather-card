@@ -68,7 +68,9 @@ CI with jsdom.
 - Text supplied by Home Assistant or upstream sources (condition states, alert text, API error
   messages) is passed through, not translated.
 - Animations (icons, backgrounds, charts) MUST respect `prefers-reduced-motion` and the card's
-  own animation settings.
+  own animation settings. The one exception to the second half is the opt-in seasonal theme and
+  its effects: they have their own switches (`seasonal_theme`, `seasonal_effects`) and MUST still
+  respect `prefers-reduced-motion`.
 - Dialogs and detail sheets MUST be keyboard-operable, trap focus while open and restore focus
   on close. Interactive elements MUST have accessible names.
 
@@ -120,4 +122,4 @@ everyone in the home.
 - Reviewers MUST check PRs against these principles. Any exception MUST be justified in the PR
   description and kept as small as possible.
 
-**Version**: 1.1.0 | **Ratified**: 2026-10-30 | **Last Amended**: 2026-11-28
+**Version**: 1.2.0 | **Ratified**: 2026-10-30 | **Last Amended**: 2026-11-28

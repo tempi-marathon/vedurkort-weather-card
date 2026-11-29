@@ -26,6 +26,10 @@ import {
 } from "./config";
 import { ICON_STYLES } from "./icons/allowlist";
 import {
+  SEASONAL_THEME_SETTINGS,
+  settingHasEffects,
+} from "./seasonal/theme";
+import {
   layoutLabel,
   localize,
   resolveLanguage,
@@ -935,6 +939,42 @@ export class VedurkortWeatherCardEditor extends LitElement {
             </label>
             <p class="hint">${this._t("background_hint")}</p>
           </fieldset>
+
+        <fieldset>
+          <legend>${this._t("legend_seasonal")}</legend>
+          <label>
+            ${this._t("seasonal_theme")}
+            <select
+              .value=${c.seasonal_theme ?? "off"}
+              data-config="seasonal_theme"
+              @change=${this._value}
+            >
+              ${SEASONAL_THEME_SETTINGS.map(
+                (m) =>
+                  html`<option
+                    value=${m}
+                    ?selected=${(c.seasonal_theme ?? "off") === m}
+                  >
+                    ${this._t(`seasonal_theme_${m}` as LocalizeKey)}
+                  </option>`,
+              )}
+            </select>
+          </label>
+          <p class="hint">${this._t("seasonal_theme_hint")}</p>
+          <label class="row">
+            <input
+              type="checkbox"
+              .checked=${c.seasonal_effects ?? true}
+              ?disabled=${!settingHasEffects(c.seasonal_theme ?? "off")}
+              data-config="seasonal_effects"
+              @change=${this._value}
+            />
+            ${this._t("seasonal_effects")}
+          </label>
+          ${settingHasEffects(c.seasonal_theme ?? "off")
+            ? nothing
+            : html`<p class="hint">${this._t("seasonal_effects_hint")}</p>`}
+        </fieldset>
 
         <fieldset>
           <legend>${this._t("legend_current")}</legend>

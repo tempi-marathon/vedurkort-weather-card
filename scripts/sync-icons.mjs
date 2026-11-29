@@ -134,6 +134,7 @@ const ICONS = [
   "wind-direction-sw",
   "wind-direction-w",
   "wind-direction-nw",
+  "beanie",
 ];
 
 const STYLES = ["fill", "flat", "line", "monochrome"];

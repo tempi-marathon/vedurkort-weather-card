@@ -1,8 +1,10 @@
 import { css } from "lit";
 import { backgroundStyles } from "./backgrounds/scenes";
+import { seasonalStyles } from "./seasonal/styles";
 
 export const cardStyles = [
   backgroundStyles,
+  seasonalStyles,
   css`
     :host {
       display: block;

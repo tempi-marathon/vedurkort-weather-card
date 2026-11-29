@@ -9,6 +9,8 @@ import {
   uvIndexIcon,
 } from "../icons/condition-map";
 import type { MeteoconName } from "../icons/allowlist";
+import { renderDecoratedMainIcon, renderSanta } from "../seasonal/render";
+import type { IconDecoration } from "../seasonal/rules";
 import { localize } from "../localize";
 import { tipWrap } from "../ui/tooltip";
 import {
@@ -49,6 +51,10 @@ export interface CurrentWeatherContext {
   config: VedurkortCardConfig;
   snap: WeatherSnapshot;
   iconName: MeteoconName;
+  /** Seasonal touch for the main icon (beanie), when one applies. */
+  seasonalIcon?: IconDecoration | null;
+  /** Start offset (s) of Santa's sleigh in the hero row, or null for no sleigh. */
+  santaOffsetS?: number | null;
   language: string | undefined;
   alerts: WeatherAlert[];
   showAlertsStrip: boolean;
@@ -700,7 +706,11 @@ export function renderCurrentWeatherSection(
 
   return html`
     <div class="section section-current">
-      <div class="main action-target">
+      <div
+        class=${ctx.santaOffsetS != null
+          ? "main action-target main--santa"
+          : "main action-target"}
+      >
         <div class="main-text">
           ${ctx.showNameInCurrent
             ? html`<div class="location">${ctx.snap.name}</div>`
@@ -717,7 +727,13 @@ export function renderCurrentWeatherSection(
           </div>
           <div class="condition">${ctx.conditionText}</div>
         </div>
-        <div class="main-icon" .innerHTML=${icon(ctx.iconName)}></div>
+        ${ctx.seasonalIcon
+          ? renderDecoratedMainIcon(ctx.iconName, ctx.seasonalIcon, icon)
+          : html`<div
+              class="main-icon"
+              .innerHTML=${icon(ctx.iconName)}
+            ></div>`}
+        ${ctx.santaOffsetS != null ? renderSanta(ctx.santaOffsetS) : nothing}
       </div>
 
       ${ctx.showAlertsStrip

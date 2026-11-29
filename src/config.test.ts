@@ -366,3 +366,69 @@ describe("forecast tabs order and default", () => {
     expect(cfg.forecast_tabs_default).toBe("first");
   });
 });
+
+describe("seasonal theme config", () => {
+  it("defaults seasonal_theme to off and seasonal_effects to true", () => {
+    const cfg = normalizeConfig({ entity: "weather.home" });
+    expect(cfg.seasonal_theme).toBe("off");
+    expect(cfg.seasonal_effects).toBe(true);
+    expect(DEFAULT_CONFIG.seasonal_theme).toBe("off");
+    expect(DEFAULT_CONFIG.seasonal_effects).toBe(true);
+  });
+
+  it("keeps valid seasonal_theme values", () => {
+    for (const value of ["off", "auto", "christmas", "new_year"]) {
+      const cfg = normalizeConfig({
+        entity: "weather.home",
+        seasonal_theme: value,
+      } as never);
+      expect(cfg.seasonal_theme).toBe(value);
+    }
+  });
+
+  it("falls back invalid seasonal_theme to off", () => {
+    for (const value of ["halloween", 5, null, {}, "Christmas"]) {
+      const cfg = normalizeConfig({
+        entity: "weather.home",
+        seasonal_theme: value,
+      } as never);
+      expect(cfg.seasonal_theme).toBe("off");
+    }
+  });
+
+  it("keeps seasonal_effects false and coerces other values", () => {
+    expect(
+      normalizeConfig({ entity: "weather.home", seasonal_effects: false })
+        .seasonal_effects,
+    ).toBe(false);
+    expect(
+      normalizeConfig({ entity: "weather.home", seasonal_effects: true })
+        .seasonal_effects,
+    ).toBe(true);
+  });
+
+  it("does not change how existing options normalize (SC-001)", () => {
+    const legacy = normalizeEditorConfig({
+      entity: "weather.home",
+      animated_background: true,
+      layout: "compact",
+    } as never);
+    const { seasonal_theme, seasonal_effects, ...rest } = legacy;
+    expect(seasonal_theme).toBe("off");
+    expect(seasonal_effects).toBe(true);
+    expect(rest.background).toBe("animated");
+    expect(rest.layout).toBe("compact");
+    expect(
+      (rest as Record<string, unknown>).animated_background,
+    ).toBeUndefined();
+  });
+
+  it("works through the editor entry points too", () => {
+    const cfg = editorConfigFromRaw({
+      entity: "weather.home",
+      seasonal_theme: "auto",
+    } as never);
+    expect(cfg.seasonal_theme).toBe("auto");
+    expect(cfg.seasonal_effects).toBe(true);
+  });
+});

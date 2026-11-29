@@ -210,3 +210,96 @@ describe("editor forecast tabs", () => {
     expect(events.at(-1)!.type).toBe("custom:vedurkort-weather-card");
   });
 });
+
+describe("editor seasonal theme", () => {
+  const sel = (root: ShadowRoot) =>
+    root.querySelector<HTMLSelectElement>('select[data-config="seasonal_theme"]')!;
+  const effects = (root: ShadowRoot) =>
+    root.querySelector<HTMLInputElement>(
+      'input[data-config="seasonal_effects"]',
+    )!;
+  const hint = (root: ShadowRoot) =>
+    [...root.querySelectorAll("p.hint")].find((p) =>
+      p.textContent?.includes("extra motion"),
+    );
+
+  it("a new card shows off, effects checked but disabled, with the hint", async () => {
+    const { root } = await mount({});
+    expect(sel(root).value).toBe("off");
+    expect(effects(root).checked).toBe(true);
+    expect(effects(root).disabled).toBe(true);
+    expect(hint(root)).toBeDefined();
+  });
+
+  it("offers off, automatic, Christmas and New Year", async () => {
+    const { root } = await mount({});
+    expect([...sel(root).options].map((o) => o.value)).toEqual([
+      "off",
+      "auto",
+      "christmas",
+      "new_year",
+    ]);
+  });
+
+  it("Off disables the effects toggle", async () => {
+    const { root } = await mount({ seasonal_theme: "off" });
+    expect(effects(root).disabled).toBe(true);
+    expect(hint(root)).toBeDefined();
+  });
+
+  it("New Year and automatic enable the effects toggle and hide the hint", async () => {
+    for (const value of ["christmas", "new_year", "auto"]) {
+      const { root } = await mount({ seasonal_theme: value });
+      expect(effects(root).disabled, value).toBe(false);
+      expect(hint(root), value).toBeUndefined();
+      document.body.innerHTML = "";
+    }
+  });
+
+  it("writes the theme and the effects option into the config", async () => {
+    const { root, events, el } = await mount({});
+    sel(root).value = "new_year";
+    sel(root).dispatchEvent(new Event("change"));
+    await el.updateComplete;
+    expect(events.at(-1)!.seasonal_theme).toBe("new_year");
+    expect(effects(root).disabled).toBe(false);
+
+    const box = effects(root);
+    box.checked = false;
+    box.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+    expect(events.at(-1)!.seasonal_effects).toBe(false);
+  });
+
+  it("opening an existing config and changing something else adds no behavioural seasonal key", async () => {
+    const { root, events, el } = await mount({});
+    const layout = root.querySelector<HTMLSelectElement>(
+      'select[data-config="layout"]',
+    )!;
+    layout.value = "compact";
+    layout.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+    const saved = events.at(-1)!;
+    expect(saved.layout).toBe("compact");
+    expect(saved.seasonal_theme ?? "off").toBe("off");
+  });
+
+  it("shows localized labels in Dutch and Icelandic", async () => {
+    for (const [lang, theme, off] of [
+      ["nl", "Kerst", "Uit"],
+      ["is", "Jól", "Slökkt"],
+    ] as const) {
+      const el = document.createElement(
+        "skyline-weather-card-editor",
+      ) as EditorEl;
+      el.hass = { ...hass, language: lang, locale: { language: lang } };
+      el.setConfig({ entity: "weather.home" });
+      document.body.appendChild(el);
+      await el.updateComplete;
+      const text = [...sel(el.shadowRoot!).options].map((o) => o.textContent!.trim());
+      expect(text, lang).toContain(theme);
+      expect(text, lang).toContain(off);
+      el.remove();
+    }
+  });
+});

@@ -18,6 +18,8 @@ See also: [3. Usage](03-usage.md) · [4. Weather alerts](04-alerts.md) · [5. Po
 | `icon_style` | string | `fill` | Meteocons style: `fill`, `flat`, `line`, or `monochrome`. |
 | `animated_icons` | boolean | `true` | Use animated Meteocons (`true`) or static SVGs (`false`). Independent of the card background. |
 | `background` | string | `off` | Condition CSS scene: `off` (none), `static` (full scene frozen, including rain/hail/wind), or `animated` (full motion). Cloud layer opacity is lightly scaled from `cloud_coverage` when available. Animated scenes pause when the card is off-screen, the tab is hidden, or the user prefers reduced motion (dialog scenes included). |
+| `seasonal_theme` | string | `off` | Opt-in seasonal decorations: `off`, `auto`, `christmas`, or `new_year`. See [Seasonal theme](#seasonal-theme). Independent of `background` and `animated_icons`. |
+| `seasonal_effects` | boolean | `true` | Enables the motion effects of the active seasonal theme (New Year fireworks, Santa's sleigh at Christmas). Does nothing when `seasonal_theme` is `off`. Independent of `background` and `animated_icons`: `background: static` does not stop it, so use `seasonal_effects: false` for a card without any seasonal motion. An empty value (`seasonal_effects:`) counts as `true`. |
 | `animated_background` | boolean | — | **Deprecated.** Prefer `background`. `true` migrates to `animated`, `false`/absent to `off`. |
 | `show_current` | boolean | `true` | Show the current weather section (condition, temperature, icon). Detail chips only appear when this is on. |
 | `smart_chips` | boolean | `false` | Keep the chip row focused on what matters right now. Everything else you enabled stays one tap away under **More**. Spare room on the row is filled with your other chips; sun and moon show on the row only near a change and otherwise wait under **More** (see [Smart chips](#smart-chips)). |
@@ -63,6 +65,36 @@ See also: [3. Usage](03-usage.md) · [4. Weather alerts](04-alerts.md) · [5. Po
 | `precipitation_entity` | string | none | Optional sensor override for precipitation amount. |
 | `precipitation_probability_entity` | string | none | Optional sensor override for precipitation probability. |
 | `sun_entity` | string | `sun.sun` | Entity used for sunrise/sunset times and hourly day/night icon picking. |
+
+## Seasonal theme
+
+An opt-in layer of small decorations, off by default. A card without `seasonal_theme` looks exactly as before.
+
+```yaml
+type: custom:skyline-weather-card
+entity: weather.home
+seasonal_theme: auto
+seasonal_effects: true
+```
+
+| `seasonal_theme` | What you get |
+| --- | --- |
+| `off` | Nothing (default). |
+| `auto` | Follows the calendar using the **local date of the device showing the card**: Christmas from 1 December to 26 December, New Year from 27 December to 2 January (both end dates included), nothing otherwise. `auto` means "every theme the card knows about": later releases may add themes and date windows, and `auto` will then include them. Choose a fixed theme or `off` if you do not want that. |
+| `christmas` | A traditional string of coloured bulbs along the top edge (red, amber, green and blue, taken from your theme colours), glowing and twinkling slowly. A small snow drift settles along the bottom edge **only while it is snowing**. A red-and-white beanie sits on the main sun (clear day), moon (clear night; placed on the lit side) and on the front cloud of the partly cloudy, cloudy, rain and snow icons, moving with the icon. With `seasonal_effects: true`, Santa's sleigh occasionally flies across the sky on calm nights. |
+| `new_year` | A thin gold line along the top edge with a few small hanging stars, and four gold, black and silver number-shaped balloons in the centre spelling the coming year (for example 2027; the year comes from the same device date as `auto`). With `seasonal_effects: true`, an occasional volley of fireworks every 12 to 22 seconds or so: three to five bursts at once, each with its own random size, colour and position. |
+
+A forced theme (`christmas` or `new_year`) applies on any date.
+
+| Christmas, day | Christmas, night with Santa | Christmas, snow | New Year, fireworks |
+| --- | --- | --- | --- |
+| ![Christmas lights and a beanie on the sun](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-day.png) | ![Christmas lights, a beanie on the moon and Santa's sleigh](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-night.png) | ![Christmas lights, snow drift and a beanie on the snow cloud](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-snow.png) | ![New Year gold line, balloons and fireworks](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-new-year.png) |
+
+**Fireworks and Santa's sleigh** only run on calm nights: a clear, partly cloudy or cloudy condition **and** night. They never run in rain, snow, fog, thunderstorms, wind, hail, for unrecognised conditions, or during the day. They pause when the card is off-screen or the tab is hidden.
+
+**Motion and accessibility.** The decorations sit above the weather scene and below the text, ignore taps and are hidden from screen readers. They work even when `background` is `off` and `animated_icons` is `false`. When the system asks for reduced motion, the decorations stay as still images: the lights stop blinking and there are no fireworks, sleigh or twinkles.
+
+Decorations only appear on the main current-conditions icon, never on forecast icons.
 
 ## Smart chips
 

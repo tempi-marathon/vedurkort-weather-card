@@ -528,7 +528,12 @@ export const backgroundStyles = css`
   /* Pause scene animations when off-screen, tab hidden, or reduced motion. */
   :host([data-effects-paused]) .vk-bg *,
   :host([data-effects-paused]) .vk-bg *::before,
-  :host([data-effects-paused]) .vk-bg *::after {
+  :host([data-effects-paused]) .vk-bg *::after,
+  :host([data-effects-paused]) .vk-season *,
+  :host([data-effects-paused]) .vk-season__santa,
+  :host([data-effects-paused]) .vk-season__santa *,
+  :host([data-effects-paused]) .vk-season *::before,
+  :host([data-effects-paused]) .vk-season *::after {
     animation-play-state: paused !important;
   }
   /* Static mode: full scene frozen (still of the animation). */

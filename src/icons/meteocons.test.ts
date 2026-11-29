@@ -57,3 +57,22 @@ describe("moon phase icons", () => {
     }
   });
 });
+
+describe("beanie icon (seasonal theme)", () => {
+  it("ships in every style, animated and static", () => {
+    for (const style of ["fill", "flat", "line", "monochrome"] as const) {
+      for (const animated of [true, false]) {
+        const svg = getMeteoconSvg("beanie", style, animated, "season");
+        expect(svg).toContain("<svg");
+        // A missing asset falls back to the "?" placeholder.
+        expect(svg).not.toContain(">?<");
+      }
+    }
+  });
+
+  it("isolates ids per scope", () => {
+    const a = getMeteoconSvg("beanie", "fill", true, "season");
+    const b = getMeteoconSvg("beanie", "fill", true, "main");
+    expect(a).not.toBe(b);
+  });
+});

@@ -1,0 +1,629 @@
+import { css, unsafeCSS } from "lit";
+
+/**
+ * Masks for the Christmas light string, drawn on a 36 x 24 grid per swag:
+ * the wire sags between two points with a socket at the low point, and each
+ * bulb is a teardrop hanging from its socket. Only the alpha channel matters;
+ * the colour comes from CSS so the lights follow the theme.
+ */
+const svgImage = (body: string, width: number, height: number): string =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} ${height}'>${body}</svg>`,
+  )}")`;
+const svgUrl = (body: string, width: number): string =>
+  svgImage(body, width, 24);
+const WIRE_MASK = svgUrl(
+  "<path d='M0 1Q18 10 36 1' fill='none' stroke='#000' stroke-width='1.4'/><rect x='16.4' y='5' width='3.2' height='3.4' rx='.7'/>",
+  36,
+);
+/** One bulb, in swag `k` of a four-swag tile. */
+const bulbMask = (k: number): string => {
+  const c = 18 + 36 * k;
+  return svgUrl(
+    `<path d='M${c - 2} 8H${c + 2}C${c + 4.6} 11 ${c + 3.8} 15 ${c} 18.8C${c - 3.8} 15 ${c - 4.6} 11 ${c - 2} 8Z'/>`,
+    144,
+  );
+};
+
+
+const reindeer = (shift: string): string =>
+  `<g transform='${shift}' fill='#b98450' stroke='#b98450'>` +
+    "<ellipse cx='55' cy='14' rx='6' ry='3.3' stroke='none'/>" +
+    "<path d='M59 12L63 8' stroke-width='2.2' fill='none'/>" +
+    "<circle cx='64' cy='7.5' r='2.3' stroke='none'/>" +
+    "<path d='M51 16l-2 6M54 17l1 5M58 16l2 5M60 15l3 4' stroke-width='1.1' fill='none'/>" +
+    "<path d='M64 5.5l-1-4m1 2.2l2-2M66 7l2-3' stroke-width='.8' fill='none'/>" +
+    "<circle cx='66.2' cy='8.6' r='1' fill='#e02e2e' stroke='none'/></g>";
+const REINDEER_IMAGE = svgImage(
+  reindeer("translate(-17 1.5)") + reindeer("translate(0 0)"),
+  72,
+  30,
+);
+const SLEIGH_IMAGE = svgImage(
+  "<path d='M36 14.5H44M30 15H36' stroke='#e9b949' stroke-width='.8' fill='none'/>" +
+    "<path d='M4 8C4 12 6 14 9 14.5L10 22H31Q33 22 33 16V12H10Z' fill='#d9333f'/>" +
+    "<path d='M3 25H30Q35 25 35 20' stroke='#e9b949' stroke-width='1.5' fill='none' stroke-linecap='round'/>" +
+    "<path d='M13 22V25M27 22V25' stroke='#e9b949' stroke-width='1'/>" +
+    "<ellipse cx='20' cy='11' rx='4' ry='3.6' fill='#ef4b57'/>" +
+    "<circle cx='20' cy='6.2' r='2.1' fill='#ffd9b8'/>" +
+    "<circle cx='20.6' cy='8' r='1.5' fill='#fff'/>" +
+    "<path d='M17.8 5.5Q20 .8 23.6 4Z' fill='#d9333f'/><circle cx='23.8' cy='4.2' r='.9' fill='#fff'/>",
+  72,
+  30,
+);
+
+/**
+ * Seasonal decoration layer. Sits above the weather scene (`.vk-bg`, z-index 0,
+ * earlier in the DOM) and below `.content` (z-index 1). The card's own
+ * `overflow: hidden` clips it, and the radius below matches the scene's, so
+ * edge decorations follow the card's rounded corners.
+ *
+ * Colours come from Home Assistant theme variables so the layer follows light
+ * and dark appearance. All motion is CSS and is paused through the card's
+ * `data-effects-paused` attribute (see `backgroundStyles`).
+ */
+export const seasonalStyles = css`
+  .vk-season {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--ha-card-border-radius, 12px);
+    pointer-events: none;
+    z-index: 0;
+    container-type: size;
+    /* One swag of the light string; smaller on narrow cards. */
+    --vk-tile: 36px;
+  }
+  @container (max-width: 260px) {
+    .vk-season__lights {
+      --vk-tile: 26px;
+    }
+    .vk-season__gold {
+      --vk-bw: 17px;
+      --vk-bh: 24px;
+    }
+    /* Keep the middle clear for the balloons on narrow cards. */
+    .vk-season__star--inner {
+      display: none;
+    }
+  }
+
+  /* ---- Christmas: string of lights along the top edge ---- */
+  .vk-season__lights {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    /* One swag is 36 x 24 units; the glow may overflow (nothing clips it). */
+    height: calc(var(--vk-tile) * 0.667);
+    --vk-wire: #1c2220;
+    --vk-lamp-a: var(--error-color, #e53935);
+    --vk-lamp-b: var(--accent-color, #ffa726);
+    --vk-lamp-c: var(--success-color, #43a047);
+    --vk-lamp-d: var(--primary-color, #29b6f6);
+  }
+  .vk-season__wire,
+  .vk-season__wire i,
+  .vk-season__bulbs,
+  .vk-season__bulbs i {
+    position: absolute;
+    inset: 0;
+  }
+  /* Near-black wire; a faint light edge keeps it visible on dark cards. */
+  .vk-season__wire {
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9));
+  }
+  .vk-season__wire i {
+    background: var(--vk-wire);
+    -webkit-mask: ${unsafeCSS(WIRE_MASK)} repeat-x 0 0 / var(--vk-tile) 100%;
+    mask: ${unsafeCSS(WIRE_MASK)} repeat-x 0 0 / var(--vk-tile) 100%;
+  }
+  /*
+   * Four layers, one bulb per swag each (every swag has a bulb). The glow is a
+   * drop-shadow on the wrapper because a mask would clip it; the wrapper
+   * blinks, the child carries the bulb shape.
+   */
+  .vk-season__bulbs {
+    filter: drop-shadow(
+        0 0 2px color-mix(in srgb, var(--vk-lamp) 95%, transparent)
+      )
+      drop-shadow(0 0 6px color-mix(in srgb, var(--vk-lamp) 75%, transparent))
+      drop-shadow(0 0 12px color-mix(in srgb, var(--vk-lamp) 45%, transparent));
+    animation: vk-season-blink 4.5s ease-in-out infinite;
+  }
+  .vk-season__bulbs i {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--vk-lamp) 55%, #fff),
+      var(--vk-lamp) 60%
+    );
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: calc(var(--vk-tile) * 4) 100%;
+    mask-size: calc(var(--vk-tile) * 4) 100%;
+  }
+  .vk-season__bulbs--a {
+    --vk-lamp: var(--vk-lamp-a);
+  }
+  .vk-season__bulbs--b {
+    --vk-lamp: var(--vk-lamp-b);
+    animation-delay: -1.1s;
+  }
+  .vk-season__bulbs--c {
+    --vk-lamp: var(--vk-lamp-c);
+    animation-delay: -2.2s;
+  }
+  .vk-season__bulbs--d {
+    --vk-lamp: var(--vk-lamp-d);
+    animation-delay: -3.4s;
+  }
+  .vk-season__bulbs--a i {
+    -webkit-mask-image: ${unsafeCSS(bulbMask(0))};
+    mask-image: ${unsafeCSS(bulbMask(0))};
+  }
+  .vk-season__bulbs--b i {
+    -webkit-mask-image: ${unsafeCSS(bulbMask(1))};
+    mask-image: ${unsafeCSS(bulbMask(1))};
+  }
+  .vk-season__bulbs--c i {
+    -webkit-mask-image: ${unsafeCSS(bulbMask(2))};
+    mask-image: ${unsafeCSS(bulbMask(2))};
+  }
+  .vk-season__bulbs--d i {
+    -webkit-mask-image: ${unsafeCSS(bulbMask(3))};
+    mask-image: ${unsafeCSS(bulbMask(3))};
+  }
+  @keyframes vk-season-blink {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Christmas: snow drift along the bottom edge (only while snowing) ---- */
+  .vk-season__drift {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 16px;
+    filter: drop-shadow(0 -1px 1px rgba(90, 120, 170, 0.5));
+  }
+  .vk-season__drift-back,
+  .vk-season__drift-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-repeat: repeat-x;
+  }
+  .vk-season__drift-back {
+    height: 14px;
+    background-image: radial-gradient(
+      ellipse 45px 14px at 45px 100%,
+      #cfdff1 0 96%,
+      transparent 100%
+    );
+    background-size: 90px 100%;
+  }
+  .vk-season__drift-front {
+    height: 10px;
+    opacity: 0.95;
+    background-image: radial-gradient(
+      ellipse 30px 10px at 30px 100%,
+      #fff 0 96%,
+      transparent 100%
+    );
+    background-size: 60px 100%;
+    background-position: 22px 0;
+  }
+
+  /* ---- New Year: thin gold line with a few hanging stars ---- */
+  .vk-season__gold {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    --vk-gold: #d9a920;
+    --vk-gold-light: #f4de85;
+  }
+  .vk-season__gold-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--vk-gold),
+      var(--vk-gold-light) 50%,
+      var(--vk-gold)
+    );
+    box-shadow: 0 0 6px color-mix(in srgb, var(--vk-gold) 55%, transparent);
+  }
+  /* A star on a thin string, hanging from the line. */
+  .vk-season__star {
+    position: absolute;
+    top: 2px;
+    width: 1px;
+    height: var(--vk-h);
+    background: color-mix(in srgb, var(--vk-gold) 70%, transparent);
+  }
+  .vk-season__star::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: var(--vk-s);
+    height: var(--vk-s);
+    transform: translate(-50%, -10%);
+    background: linear-gradient(160deg, var(--vk-gold-light), var(--vk-gold));
+    clip-path: polygon(
+      50% 0%,
+      61% 35%,
+      98% 35%,
+      68% 57%,
+      79% 91%,
+      50% 70%,
+      21% 91%,
+      32% 57%,
+      2% 35%,
+      39% 35%
+    );
+    animation: vk-season-twinkle 3.2s ease-in-out infinite;
+    animation-delay: inherit;
+  }
+  @keyframes vk-season-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+
+  /*
+   * ---- New Year: year balloons ----
+   * Four close-set number balloons (one digit each), floating against the gold line at
+   * the centre of the card where there is little content. Gold, black and silver.
+   */
+  .vk-season__gold {
+    --vk-bw: 21px;
+    --vk-bh: 30px;
+  }
+  .vk-season__balloons {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 2px;
+    align-items: flex-start;
+  }
+  .vk-season__balloon {
+    position: relative;
+    margin-top: var(--vk-h);
+    width: var(--vk-bw);
+    /* Swing from where the string is tied to the line. */
+    transform-origin: 50% calc(var(--vk-h) * -1);
+    animation: vk-season-bob 5.5s ease-in-out infinite;
+  }
+  /*
+   * Number-shaped foil balloon: the digit itself is the balloon. A gradient
+   * fill clipped to the glyph, a thick edge in the darker tone, and a shadow.
+   */
+  .vk-season__balloon-body {
+    display: block;
+    height: var(--vk-bh);
+    font: 900 var(--vk-bh) / 0.92 "Arial Rounded MT Bold", "Nunito", system-ui,
+      sans-serif;
+    text-align: center;
+    letter-spacing: 0;
+    background: var(--vk-fill);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--vk-edge);
+    paint-order: stroke fill;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+  }
+  /* A string from the gold line down to each balloon. */
+  .vk-season__balloon::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--vk-h) * -1);
+    left: 50%;
+    width: 1px;
+    height: var(--vk-h);
+    background: color-mix(in srgb, var(--vk-gold) 80%, transparent);
+  }
+  .vk-season__balloon--gold {
+    --vk-fill: linear-gradient(150deg, var(--vk-gold-light), var(--vk-gold));
+    --vk-edge: #b88a10;
+  }
+  .vk-season__balloon--black {
+    --vk-fill: linear-gradient(150deg, #4a4a52, #101014);
+    --vk-edge: #d9a920;
+  }
+  .vk-season__balloon--silver {
+    --vk-fill: linear-gradient(150deg, #f4f6f9, #a9b0ba);
+    --vk-edge: #8a929d;
+  }
+  .vk-season__balloon:nth-child(2) {
+    animation-delay: -1.4s;
+  }
+  .vk-season__balloon:nth-child(3) {
+    animation-delay: -2.8s;
+  }
+  .vk-season__balloon:nth-child(4) {
+    animation-delay: -4.1s;
+  }
+  @keyframes vk-season-bob {
+    0%,
+    100% {
+      transform: rotate(-2deg);
+    }
+    50% {
+      transform: rotate(2deg);
+    }
+  }
+
+  /*
+   * ---- New Year: random fireworks ----
+   * The <vk-season-fireworks> element adds a few bursts at random times, each
+   * with its own position, size and colours (custom properties on the burst).
+   * Each trail flies out once and fades.
+   */
+  .vk-season__fireworks {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .vk-season__fw {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .vk-season__spark {
+    position: absolute;
+    left: -1px;
+    top: -3px;
+    width: 2px;
+    height: max(5px, calc(var(--fw-r, 30px) * 0.22));
+    border-radius: 2px;
+    opacity: 0;
+    background: linear-gradient(to bottom, var(--fw-a, #ffd45e), transparent);
+    transform: rotate(var(--rot)) translateY(0);
+    animation: vk-season-fw-burst var(--fw-dur, 1.7s)
+      cubic-bezier(0.1, 0.7, 0.3, 1) var(--fw-delay, 0ms) both;
+  }
+  .vk-season__spark:nth-child(even) {
+    background: linear-gradient(to bottom, var(--fw-b, #fff3b0), transparent);
+  }
+  @keyframes vk-season-fw-burst {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--rot)) translateY(0);
+    }
+    8% {
+      opacity: 1;
+    }
+    55% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(var(--rot)) translateY(calc(var(--fw-r, 30px) * -1));
+    }
+  }
+
+  /*
+   * ---- Christmas: Santa's sleigh ----
+   * Crosses the sky left to right in about 10 s, twice per 150 s loop at
+   * uneven gaps and at a different height each time. The heights are
+   * percentages of the hero row, so on a tall card (with forecasts below) he
+   * still stays within the current-weather section. Several nested layers
+   * each carry one motion so they can use their own timing:
+   *   .santa          flies across (eased, so it speeds up mid-sky), fades
+   *   .santa-depth    far -> near -> far (smaller at the edges)
+   *   .santa-path     gentle wave; the tilt follows the slope of the wave
+   *   .reindeer       leaps; .sleigh swings behind it on the reins
+   */
+  /*
+   * Santa lives in the hero row (.main): the text sits above him (z-index 2)
+   * and the weather icon below him, so he flies in front of the icon and
+   * behind the temperature. The row is the positioning box, so his heights
+   * are percentages of it and he cannot leave the current-weather section.
+   */
+  .main--santa {
+    position: relative;
+  }
+  .main--santa .main-text {
+    position: relative;
+    z-index: 2;
+  }
+  .vk-season__santa {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    top: calc(34% - 15px);
+    left: -80px;
+    width: 72px;
+    height: 30px;
+    opacity: 0;
+    animation: vk-season-santa-x 150s linear infinite;
+  }
+  .vk-season__santa-depth,
+  .vk-season__santa-path,
+  .vk-season__reindeer,
+  .vk-season__sleigh,
+  .vk-season__santa-trail {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .vk-season__santa-depth {
+    transform-origin: 50% 50%;
+    animation: vk-season-santa-depth 150s linear infinite;
+  }
+  .vk-season__santa-path {
+    filter: drop-shadow(0 0 3px rgba(255, 236, 170, 0.75));
+    animation: vk-season-santa-wave 10s ease-in-out infinite;
+  }
+  .vk-season__reindeer {
+    background: ${unsafeCSS(REINDEER_IMAGE)} center / contain no-repeat;
+    transform-origin: 80% 60%;
+    animation: vk-season-santa-leap 1.4s ease-in-out infinite;
+  }
+  .vk-season__sleigh {
+    background: ${unsafeCSS(SLEIGH_IMAGE)} center / contain no-repeat;
+    transform-origin: 60% 50%;
+    animation: vk-season-santa-swing 1.4s ease-in-out -0.4s infinite;
+  }
+  /* Two faint gold sparks left behind the sleigh. */
+  .vk-season__santa-trail {
+    inset: 10px auto 6px auto;
+    right: 100%;
+    left: auto;
+    width: 28px;
+    transform: translateX(8px);
+    background:
+      radial-gradient(circle, #fff3b0 0 .7px, transparent 1.2px) 20px 8px / 9px 9px,
+      radial-gradient(circle, #ffd45e 0 .6px, transparent 1.1px) 6px 3px / 10px 10px;
+    -webkit-mask-image: linear-gradient(to left, #000, transparent);
+    mask-image: linear-gradient(to left, #000, transparent);
+    opacity: 0.55;
+    animation: vk-season-santa-twinkle 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes vk-season-santa-x {
+    0%,
+    4% {
+      left: -80px;
+      top: calc(34% - 15px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
+    }
+    5.5% {
+      opacity: 1;
+    }
+    9.5% {
+      opacity: 1;
+    }
+    10.5% {
+      left: calc(100% + 40px);
+      opacity: 0;
+    }
+    10.51%,
+    62% {
+      left: -80px;
+      top: calc(58% - 15px);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
+    }
+    63.5% {
+      opacity: 1;
+    }
+    67.5% {
+      opacity: 1;
+    }
+    68.5% {
+      left: calc(100% + 40px);
+      opacity: 0;
+    }
+    68.51%,
+    100% {
+      left: -80px;
+      top: calc(34% - 15px);
+      opacity: 0;
+    }
+  }
+  @keyframes vk-season-santa-depth {
+    0%,
+    4% {
+      transform: scale(0.6);
+    }
+    7.25% {
+      transform: scale(1);
+    }
+    10.5%,
+    62% {
+      transform: scale(0.6);
+    }
+    65.25% {
+      transform: scale(1);
+    }
+    68.5%,
+    100% {
+      transform: scale(0.6);
+    }
+  }
+  /* One slow wave per pass; nose up while climbing, nose down while diving. */
+  @keyframes vk-season-santa-wave {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    25% {
+      transform: translateY(-2.5px) rotate(0deg);
+    }
+    50% {
+      transform: translateY(0) rotate(2deg);
+    }
+    75% {
+      transform: translateY(2.5px) rotate(0deg);
+    }
+  }
+  @keyframes vk-season-santa-leap {
+    0%,
+    100% {
+      transform: translateY(0.5px) rotate(1deg);
+    }
+    50% {
+      transform: translateY(-0.8px) rotate(-1.5deg);
+    }
+  }
+  @keyframes vk-season-santa-swing {
+    0%,
+    100% {
+      transform: rotate(-1.2deg);
+    }
+    50% {
+      transform: rotate(1.2deg);
+    }
+  }
+  @keyframes vk-season-santa-twinkle {
+    from {
+      opacity: 0.2;
+    }
+    to {
+      opacity: 0.6;
+    }
+  }
+
+  /*
+   * Reduced motion: decorations stay as still images. The lights stay lit and
+   * stop blinking; effects and twinkles do not run. The seasonal layer is
+   * deliberately independent of the card's weather-animation
+   * settings: only this OS preference stops it.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .vk-season *,
+    .vk-season *::before,
+    .vk-season *::after {
+      animation: none !important;
+    }
+    .vk-season__bulbs {
+      opacity: 0.95;
+    }
+    .vk-season__fireworks,
+    .vk-season__santa {
+      display: none !important;
+    }
+  }
+`;

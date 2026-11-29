@@ -240,6 +240,17 @@ const STRINGS = {
     background_animated: "Animated",
     background_hint:
       "Condition scene behind the card. Static freezes rain, clouds, and effects in place.",
+    legend_seasonal: "Seasonal theme",
+    seasonal_theme: "Seasonal theme",
+    seasonal_theme_off: "Off",
+    seasonal_theme_auto: "Automatic",
+    seasonal_theme_christmas: "Christmas",
+    seasonal_theme_new_year: "New Year",
+    seasonal_theme_hint:
+      "Decorates the card for Christmas and New Year. Automatic follows the calendar and may include more seasons in future versions.",
+    seasonal_effects: "Seasonal effects",
+    seasonal_effects_hint:
+      "Adds extra motion to themes that support it. Has no effect on themes without any.",
     show_current_weather: "Show current weather",
     current_detail_hint:
       "Detail chips only appear on the card when the weather entity or an override sensor provides a value. Availability varies by integration.",
@@ -483,8 +494,7 @@ const STRINGS = {
     waiting: "Bíð eftir Home Assistant…",
     configure_entity: "Stilltu veður einingu fyrir þetta spjald.",
     entity_not_found: "Eining fannst ekki",
-    enable_section:
-      "Virkjaðu hluta í stillingum spjaldsins til að sýna veður.",
+    enable_section: "Virkjaðu hluta í stillingum spjaldsins til að sýna veður.",
     no_forecast: "Engin {mode} spá tiltæk á",
     forecast_failed: "Mistókst að hlaða spá",
     mode_daily: "dagleg",
@@ -552,6 +562,17 @@ const STRINGS = {
     background_animated: "Hreyfður",
     background_hint:
       "Ástandsbakgrunnur á bak við kortið. Kyrr frystir rigningu, ský og áhrif.",
+    legend_seasonal: "Árstíðaþema",
+    seasonal_theme: "Árstíðaþema",
+    seasonal_theme_off: "Slökkt",
+    seasonal_theme_auto: "Sjálfvirkt",
+    seasonal_theme_christmas: "Jól",
+    seasonal_theme_new_year: "Áramót",
+    seasonal_theme_hint:
+      "Skreytir kortið fyrir jól og áramót. Sjálfvirkt fylgir dagatalinu og getur náð yfir fleiri árstíðir síðar.",
+    seasonal_effects: "Árstíðabundin áhrif",
+    seasonal_effects_hint:
+      "Bætir við aukinni hreyfingu í þemum sem styðja það. Hefur engin áhrif á þemu án þess.",
     show_current_weather: "Sýna núverandi veður",
     current_detail_hint:
       "Smáatriðakubbar birtast aðeins þegar veðureining eða skynjarar hafa gildi.",
@@ -661,7 +682,8 @@ const STRINGS = {
     pollen_device: "Pollen-apparaat",
     pollen_choose_hint:
       "Installeer de Pollen-integratie (Open-Meteo / CAMS Europa). Kies een willekeurige sensor van dat apparaat — de kaart bewaart het apparaat. Automatisch als er precies één is.",
-    pollen_device_auto: "Automatisch geselecteerd — precies één Pollen-apparaat gevonden.",
+    pollen_device_auto:
+      "Automatisch geselecteerd — precies één Pollen-apparaat gevonden.",
     pollen_levels: "Pollenwaarden",
     pollen_levels_toggle: "Toon legenda pollenwaarden",
     uv_cat_low: "Laag",
@@ -670,8 +692,7 @@ const STRINGS = {
     uv_cat_very_high: "Zeer hoog",
     uv_cat_extreme: "Extreem",
     uv_cat_unknown: "Onbekend",
-    uv_advice_low:
-      "Geen bescherming nodig. Je kunt veilig buiten zijn.",
+    uv_advice_low: "Geen bescherming nodig. Je kunt veilig buiten zijn.",
     uv_advice_moderate:
       "Bescherming vereist: zoek schaduw tijdens de middaguren; draag een shirt, breedspectrum-zonnebrandcrème en een hoed.",
     uv_advice_high:
@@ -866,6 +887,17 @@ const STRINGS = {
     background_animated: "Geanimeerd",
     background_hint:
       "Weerscène achter de kaart. Statisch bevriest regen, wolken en effecten.",
+    legend_seasonal: "Seizoensthema",
+    seasonal_theme: "Seizoensthema",
+    seasonal_theme_off: "Uit",
+    seasonal_theme_auto: "Automatisch",
+    seasonal_theme_christmas: "Kerst",
+    seasonal_theme_new_year: "Nieuwjaar",
+    seasonal_theme_hint:
+      "Versiert de kaart voor Kerst en Nieuwjaar. Automatisch volgt de kalender en kan in latere versies meer seizoenen bevatten.",
+    seasonal_effects: "Seizoenseffecten",
+    seasonal_effects_hint:
+      "Voegt extra beweging toe aan thema's die dat ondersteunen. Heeft geen effect op thema's zonder.",
     show_current_weather: "Huidig weer tonen",
     current_detail_hint:
       "Details verschijnen alleen op de kaart wanneer de weerentiteit of een sensor een waarde heeft.",
@@ -876,8 +908,10 @@ const STRINGS = {
     preset_available_details: "Beschikbare details",
     preset_all_details: "Alle details",
     preset_clear_all: "Alles wissen",
-    feels_like_hint: "Wordt naast de temperatuur getoond, niet in de rij met details.",
-    chip_order_hint: "Sleep of gebruik de pijlen om de volgorde van de details te wijzigen.",
+    feels_like_hint:
+      "Wordt naast de temperatuur getoond, niet in de rij met details.",
+    chip_order_hint:
+      "Sleep of gebruik de pijlen om de volgorde van de details te wijzigen.",
     chip_move_up: "{name} omhoog",
     chip_move_down: "{name} omlaag",
     chip_drag_handle: "Sleep om {name} te verplaatsen",
@@ -975,10 +1009,7 @@ export function localize(
 }
 
 /** Localized layout option label. */
-export function layoutLabel(
-  layout: string,
-  language?: string,
-): string {
+export function layoutLabel(layout: string, language?: string): string {
   const key = `layout_${layout}` as LocalizeKey;
   if (key in STRINGS.en) {
     return localize(key, language);
