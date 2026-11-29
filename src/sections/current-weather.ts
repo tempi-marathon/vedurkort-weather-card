@@ -729,6 +729,7 @@ export function renderCurrentWeatherSection(
               ></div>`,
               ctx.seasonalIcon,
               icon,
+              ctx.config.animated_icons,
             )
           : html`<div
               class="main-icon"

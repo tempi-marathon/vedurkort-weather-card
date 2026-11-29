@@ -464,7 +464,8 @@ export const seasonalStyles = css`
     display: flex;
     flex-shrink: 0;
   }
-  .season-hat {
+  .season-hat,
+  .season-hat__pose {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -472,6 +473,20 @@ export const seasonalStyles = css`
   .season-hat svg {
     width: 100%;
     height: 100%;
+  }
+  /* The animated moon rocks +-6 degrees every 3 s; the hat rocks with it. */
+  .season-hat--rock {
+    transform-origin: var(--vk-rock-origin, 50% 50%);
+    animation: vk-season-rock 3s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+  @keyframes vk-season-rock {
+    0%,
+    100% {
+      transform: rotate(-6deg);
+    }
+    50% {
+      transform: rotate(6deg);
+    }
   }
 
   /*
@@ -484,6 +499,7 @@ export const seasonalStyles = css`
     .vk-season *,
     .vk-season *::before,
     .vk-season *::after,
+    .season-hat--rock,
     .season-sparkle,
     .season-sparkle::before,
     .season-sparkle::after {

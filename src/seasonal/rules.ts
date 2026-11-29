@@ -93,13 +93,13 @@ export const BEANIE_ORIGIN = { x: 64, y: 86.5 } as const;
 
 /** Hat base (bottom edge) sits this far above the beanie icon's origin. */
 const HAT_BASE_ABOVE_ORIGIN = 8;
-/** Base sits on top of the sun core (top of core at y = 44.5). */
-const SUN_DY = -35.5;
+/** The sun core is a disc of radius 19.5 centred at (64, 64). */
+const SUN_CORE_TOP = 44.5;
 
 /** The Meteocons moon is a disc of radius 32 centred at (64, 64). */
 const MOON = { cx: 64, cy: 64, r: 32 } as const;
 /** Steepest hat tilt, so a hat on a thin horn still looks worn, not fallen. */
-const MAX_TILT_DEG = 26;
+const MAX_TILT_DEG = 22;
 
 /**
  * Where the lit part of each moon icon reaches the top of the disc, measured
@@ -117,6 +117,23 @@ export const LIT_HORN_X: Readonly<Partial<Record<MeteoconName, number>>> = {
   "moon-waning-crescent": 43.5,
 };
 
+/**
+ * The animated Meteocons moon rocks +-6 degrees about these points (3 s, ease
+ * in-out); the hat rocks with it. (Static icons and the new moon do not move.)
+ */
+export const MOON_ROCK_PIVOT: Readonly<
+  Partial<Record<MeteoconName, { x: number; y: number }>>
+> = {
+  "clear-night": { x: 63.9, y: 64 },
+  "moon-waxing-crescent": { x: 67.7, y: 67.7 },
+  "moon-first-quarter": { x: 65.7, y: 65.7 },
+  "moon-waxing-gibbous": { x: 64.5, y: 64.5 },
+  "moon-full": { x: 64, y: 64 },
+  "moon-waning-gibbous": { x: 63.5, y: 64.5 },
+  "moon-last-quarter": { x: 62.3, y: 65.7 },
+  "moon-waning-crescent": { x: 60.3, y: 67.7 },
+};
+
 /** Which side of the disc is lit (for the hat and for the sparkle). */
 export function litSide(iconName: MeteoconName): "left" | "right" {
   const x = LIT_HORN_X[iconName];
@@ -124,23 +141,41 @@ export function litSide(iconName: MeteoconName): "left" | "right" {
 }
 
 /**
- * Hat resting on the disc at x = `hornX`: the base centre lands on the disc
- * outline and the hat tilts along its tangent.
+ * Transform that puts the hat's base centre on `(x, y)` (icon units), tilted
+ * `rotateDeg` and scaled by `scale`.
  */
-export function hatOnDisc(hornX: number, scale: number): BeanieTransform {
-  const off = Math.max(-MOON.r, Math.min(MOON.r, hornX - MOON.cx));
-  const rawTilt = (Math.asin(off / MOON.r) * 180) / Math.PI;
-  const rotateDeg = Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, rawTilt));
+export function hatAt(
+  x: number,
+  y: number,
+  rotateDeg: number,
+  scale: number,
+): BeanieTransform {
   const rad = (rotateDeg * Math.PI) / 180;
-  const surfaceY = MOON.cy - Math.sqrt(MOON.r ** 2 - off ** 2);
   const base = HAT_BASE_ABOVE_ORIGIN * scale;
-  // Overlap the outline by 1 unit so the hat sits on it, not above it.
   return {
-    dx: round1(MOON.cx + off - BEANIE_ORIGIN.x - base * Math.sin(rad)),
-    dy: round1(surfaceY + 1 - BEANIE_ORIGIN.y + base * Math.cos(rad)),
+    dx: round1(x - BEANIE_ORIGIN.x - base * Math.sin(rad)),
+    dy: round1(y - BEANIE_ORIGIN.y + base * Math.cos(rad)),
     rotateDeg: round1(rotateDeg),
     scale,
   };
+}
+
+/**
+ * Hat resting on the disc at x = `hornX`: the base centre lands on the disc
+ * outline and the hat tilts along its tangent (or by `tiltDeg` when given).
+ */
+export function hatOnDisc(
+  hornX: number,
+  scale: number,
+  tiltDeg?: number,
+): BeanieTransform {
+  const off = Math.max(-MOON.r, Math.min(MOON.r, hornX - MOON.cx));
+  const rawTilt = (Math.asin(off / MOON.r) * 180) / Math.PI;
+  const tilt =
+    tiltDeg ?? Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, rawTilt));
+  const surfaceY = MOON.cy - Math.sqrt(MOON.r ** 2 - off ** 2);
+  // Overlap the outline by 1 unit so the hat sits on it, not above it.
+  return hatAt(MOON.cx + off, surfaceY + 1, tilt, scale);
 }
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
@@ -162,7 +197,8 @@ const MOON_SCALES: Readonly<Partial<Record<MeteoconName, number>>> = {
 export const BEANIE_TRANSFORMS: Readonly<
   Partial<Record<MeteoconName, BeanieTransform | null>>
 > = {
-  "clear-day": { dx: 0, dy: SUN_DY, rotateDeg: 8, scale: 0.85 },
+  // Large enough to hide the top rays and match the core width.
+  "clear-day": hatAt(64, SUN_CORE_TOP + 1, 8, 1.25),
   ...Object.fromEntries(
     Object.keys(LIT_HORN_X).map((icon) => [
       icon,
@@ -172,8 +208,8 @@ export const BEANIE_TRANSFORMS: Readonly<
       ),
     ]),
   ),
-  "moon-new": hatOnDisc(MOON.cx, 0.9),
-  "moon-full": hatOnDisc(MOON.cx, 1),
+  "moon-new": hatOnDisc(MOON.cx, 0.9, -6),
+  "moon-full": hatOnDisc(MOON.cx, 1, 6),
 };
 
 /** Beanie placement for `iconName`, or null when the icon gets none. */
@@ -184,7 +220,13 @@ export function beanieTransform(
 }
 
 export type IconDecoration =
-  { kind: "beanie"; transform: BeanieTransform } | { kind: "sparkle"; side: "left" | "right" };
+  | {
+      kind: "beanie";
+      transform: BeanieTransform;
+      /** Rock about this point (icon units) with the animated moon. */
+      rockPivot: { x: number; y: number } | null;
+    }
+  | { kind: "sparkle"; side: "left" | "right" };
 
 /**
  * What to put on the main current-conditions icon for `themeId`, or null.
@@ -198,7 +240,9 @@ export function iconDecorationFor(
   if (!rule || !rule.icons.includes(iconName)) return null;
   if (rule.touch === "beanie") {
     const transform = beanieTransform(iconName);
-    return transform ? { kind: "beanie", transform } : null;
+    return transform
+      ? { kind: "beanie", transform, rockPivot: MOON_ROCK_PIVOT[iconName] ?? null }
+      : null;
   }
   return { kind: "sparkle", side: litSide(iconName) };
 }

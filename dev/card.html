@@ -2,8 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Home Assistant's font; the preview falls back to system-ui when offline. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
     <style>
-      html, body { margin: 0; background: transparent; }
+      html, body { margin: 0; background: transparent; font-family: Roboto, system-ui, sans-serif; }
       body { padding: 4px; }
       :root {
         --ha-card-border-radius: 12px;

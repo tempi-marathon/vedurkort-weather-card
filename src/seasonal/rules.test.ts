@@ -115,10 +115,27 @@ describe("beanie table (Christmas)", () => {
     expect(waning.scale).toBeLessThan(1);
   });
 
-  it("the full moon gets a small neutral tilt, centred", () => {
-    const t = beanieTransform("moon-full")!;
-    expect(Math.abs(t.rotateDeg)).toBeLessThanOrEqual(10);
-    expect(t.dx).toBe(0);
+  it("the new and full moon sit on top with a slight tilt", () => {
+    for (const icon of ["moon-new", "moon-full"] as MeteoconName[]) {
+      const t = beanieTransform(icon)!;
+      expect(Math.abs(t.rotateDeg), icon).toBeGreaterThan(0);
+      expect(Math.abs(t.rotateDeg), icon).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it("the sun hat is larger than the moon hats, to cover the rays", () => {
+    expect(beanieTransform("clear-day")!.scale).toBeGreaterThanOrEqual(1.15);
+  });
+
+  it("rocks with the animated moon, but not on the sun or the new moon", () => {
+    const rock = (i: MeteoconName) => {
+      const d = iconDecorationFor("christmas", i);
+      return d?.kind === "beanie" ? d.rockPivot : undefined;
+    };
+    expect(rock("moon-waning-crescent")).not.toBeNull();
+    expect(rock("clear-night")).not.toBeNull();
+    expect(rock("clear-day")).toBeNull();
+    expect(rock("moon-new")).toBeNull();
   });
 
   it("the generic clear-night icon is lit on the left, so the hat sits left", () => {

@@ -131,6 +131,9 @@ function renderDrift(): TemplateResult {
   `;
 }
 
+/** Icon units (of 128) as a percentage of the icon box. */
+const pct = (units: number): number => Math.round((units / 128) * 10000) / 100;
+
 /**
  * Wrap the main icon so a decoration can sit on top of it. Only called when a
  * decoration applies; otherwise the card renders the bare icon as before.
@@ -139,23 +142,37 @@ export function renderDecoratedMainIcon(
   mainIcon: TemplateResult,
   decoration: IconDecoration,
   icon: (name: MeteoconName) => string,
+  animated = false,
 ): TemplateResult {
   return html`
     <div class="main-icon-wrap">
       ${mainIcon}
-      ${
-        decoration.kind === "beanie"
-          ? html`<span
-              class="season-hat"
-              aria-hidden="true"
-              style=${beanieStyle(decoration.transform)}
-              .innerHTML=${icon("beanie")}
-            ></span>`
-          : html`<span
+      ${decoration.kind === "beanie"
+        ? renderHat(decoration, icon, animated)
+        : html`<span
             class="season-sparkle season-sparkle--${decoration.side}"
             aria-hidden="true"
-          ></span>`
-      }
+          ></span>`}
     </div>
   `;
+}
+
+function renderHat(
+  decoration: Extract<IconDecoration, { kind: "beanie" }>,
+  icon: (name: MeteoconName) => string,
+  animated: boolean,
+): TemplateResult {
+  const pivot = decoration.rockPivot;
+  return html`<span
+    class=${animated && pivot ? "season-hat season-hat--rock" : "season-hat"}
+    aria-hidden="true"
+    style=${pivot
+      ? `--vk-rock-origin:${pct(pivot.x)}% ${pct(pivot.y)}%`
+      : ""}
+    ><span
+      class="season-hat__pose"
+      style=${beanieStyle(decoration.transform)}
+      .innerHTML=${icon("beanie")}
+    ></span
+  ></span>`;
 }

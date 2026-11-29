@@ -256,12 +256,28 @@ describe("Christmas look (US2)", () => {
       const hat = wrap!.querySelector(".season-hat");
       expect(hat, state).not.toBeNull();
       expect(hat!.getAttribute("aria-hidden")).toBe("true");
-      expect(hat!.getAttribute("style")).toMatch(/rotate\(/);
+      expect(
+        hat!.querySelector(".season-hat__pose")!.getAttribute("style"),
+      ).toMatch(/rotate\(/);
       expect(hat!.innerHTML).toContain("<svg");
       // The icon itself is untouched and still inside the wrapper.
       expect(wrap!.querySelector(".main-icon svg")).not.toBeNull();
       el.remove();
     }
+  });
+
+  it("the hat rocks with the animated moon only when icons are animated", async () => {
+    vi.setSystemTime(at(2026, 12, 15));
+    const animated = await mount(christmas, "skyline-weather-card", "clear-night");
+    expect(animated.shadowRoot!.querySelector(".season-hat--rock")).not.toBeNull();
+    const still = await mount(
+      { ...christmas, animated_icons: false },
+      "skyline-weather-card",
+      "clear-night",
+    );
+    expect(still.shadowRoot!.querySelector(".season-hat--rock")).toBeNull();
+    const sun = await mount(christmas, "skyline-weather-card", "sunny");
+    expect(sun.shadowRoot!.querySelector(".season-hat--rock")).toBeNull();
   });
 
   it("adds no beanie for partly cloudy, rain, snow or fog", async () => {

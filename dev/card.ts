@@ -64,6 +64,8 @@ const card = document.createElement("skyline-weather-card") as HTMLElement & {
 };
 card.style.display = "block";
 card.style.width = `${Number(q.get("width")) || 420}px`;
+// ?zoom=3 magnifies the card to inspect small details.
+document.body.style.zoom = q.get("zoom") ?? "1";
 card.hass = hass;
 card.setConfig({
   entity: "weather.home",
