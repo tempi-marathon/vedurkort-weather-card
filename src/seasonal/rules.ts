@@ -213,7 +213,7 @@ export const BEANIE_TRANSFORMS: Readonly<
   ),
   // No moon to wear it: the hat has dropped into the empty disc and lies on
   // its side at the bottom, like a discarded piece of clothing.
-  "moon-new": hatCentredAt(62, 79, -78, 0.8),
+  "moon-new": hatCentredAt(51.5, 79, -78, 0.8),
   "moon-full": hatOnDisc(MOON.cx, 1, 6),
 };
 

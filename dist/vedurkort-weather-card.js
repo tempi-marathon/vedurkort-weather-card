@@ -6844,7 +6844,7 @@ var n0 = (e) => Math.round(e * 10) / 10, y6 = {
 }, w6 = {
   "clear-day": on(64, 45.5, 8, 1.25),
   ...Object.fromEntries(Object.keys(Ri).map((e) => [e, cr(Ri[e], y6[e])])),
-  "moon-new": v6(62, 79, -78, 0.8),
+  "moon-new": v6(51.5, 79, -78, 0.8),
   "moon-full": cr(Ee.cx, 1, 6)
 };
 function x6(e) {
