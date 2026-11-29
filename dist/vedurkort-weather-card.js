@@ -7060,7 +7060,7 @@ function J6(e, t = {}) {
 function Q6(e) {
   const t = `animation-delay:-${e.toFixed(2)}s`;
   return f`
-    <div class="vk-season__santa" style=${t}>
+    <div class="vk-season__santa" style=${t} aria-hidden="true">
       <span class="vk-season__santa-depth" style=${t}>
         <span class="vk-season__santa-path">
           <i class="vk-season__santa-trail"></i>

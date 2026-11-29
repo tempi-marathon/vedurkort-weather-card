@@ -402,6 +402,7 @@ describe("Christmas: Santa's sleigh", () => {
     const main = el.shadowRoot!.querySelector(".section-current .main")!;
     expect(main.classList.contains("main--santa")).toBe(true);
     expect(s.previousElementSibling?.classList.contains("main-icon")).toBe(true);
+    expect(s.getAttribute("aria-hidden")).toBe("true");
     // The seasonal layer itself holds no sleigh.
     expect(layer(el)!.querySelector(".vk-season__santa")).toBeNull();
   });

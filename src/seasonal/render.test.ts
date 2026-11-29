@@ -101,6 +101,10 @@ describe("renderSanta", () => {
     }
   });
 
+  it("is hidden from assistive technology (it is outside the aria-hidden layer)", () => {
+    expect(mountSanta().querySelector(".vk-season__santa")!.getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("is not part of the seasonal layer (it lives in the hero row)", () => {
     const d = deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" });
     expect(mountLayer(d).querySelector(".vk-season__santa")).toBeNull();

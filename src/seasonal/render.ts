@@ -37,7 +37,7 @@ export function renderSeasonalLayer(
 export function renderSanta(offsetS: number): TemplateResult {
   const delay = `animation-delay:-${offsetS.toFixed(2)}s`;
   return html`
-    <div class="vk-season__santa" style=${delay}>
+    <div class="vk-season__santa" style=${delay} aria-hidden="true">
       <span class="vk-season__santa-depth" style=${delay}>
         <span class="vk-season__santa-path">
           <i class="vk-season__santa-trail"></i>
