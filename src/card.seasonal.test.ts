@@ -311,6 +311,15 @@ describe("Christmas look (US2)", () => {
     expect(el.shadowRoot!.querySelectorAll(".season-hat").length).toBe(1);
   });
 
+  it("adds nothing to the hero row's class when there is no sleigh", async () => {
+    vi.setSystemTime(at(2026, 12, 15, 12, 0));
+    for (const config of [{}, { seasonal_theme: "christmas" }]) {
+      const el = await mount(config, "skyline-weather-card", "sunny");
+      expect(el.shadowRoot!.querySelector(".section-current .main")!.getAttribute("class")).toBe("main action-target");
+      el.remove();
+    }
+  });
+
   it("keeps the card markup unchanged when no decoration applies", async () => {
     vi.setSystemTime(at(2026, 12, 15));
     const el = await mount(christmas, "skyline-weather-card", "fog");
@@ -373,6 +382,13 @@ describe("motion rules: style text (US4)", () => {
     );
   });
 
+  it("also pauses the sleigh element itself, which carries the flight animation", async () => {
+    const { backgroundStyles } = await import("./backgrounds/scenes");
+    expect(backgroundStyles.cssText).toMatch(
+      /\[data-effects-paused\]\)\s+\.vk-season__santa\s*,/,
+    );
+  });
+
   it("stops blinking and hides effects under reduced motion", async () => {
     const { seasonalStyles } = await import("./seasonal/styles");
     const css = seasonalStyles.cssText;
@@ -405,6 +421,59 @@ describe("Christmas: Santa's sleigh", () => {
     expect(s.getAttribute("aria-hidden")).toBe("true");
     // The seasonal layer itself holds no sleigh.
     expect(layer(el)!.querySelector(".vk-season__santa")).toBeNull();
+  });
+
+  /** Mount with the sun entity below (night) or above (day) the horizon. */
+  async function mountNight(state: string, sun: "below_horizon" | "above_horizon" = "below_horizon") {
+    const el = document.createElement("skyline-weather-card") as CardEl;
+    const hass = makeHass(state) as ReturnType<typeof makeHass> & {
+      states: Record<string, unknown>;
+    };
+    hass.states["sun.sun"] = { entity_id: "sun.sun", state: sun, attributes: {} };
+    el.hass = hass;
+    el.setConfig({ entity: "weather.home", ...christmas });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    return el;
+  }
+
+  it("flies on calm nights: clear, sunny-at-night, partly cloudy and cloudy", async () => {
+    vi.setSystemTime(at(2026, 12, 15, 23, 0));
+    for (const state of ["clear-night", "sunny", "partlycloudy", "cloudy"]) {
+      const el = await mountNight(state);
+      expect(santa(el), state).not.toBeNull();
+      el.remove();
+    }
+  });
+
+  it("never flies at night for rain, snow, fog, thunderstorms, wind, hail or unrecognised conditions", async () => {
+    vi.setSystemTime(at(2026, 12, 15, 23, 0));
+    for (const state of [
+      "rainy",
+      "pouring",
+      "snowy",
+      "snowy-rainy",
+      "fog",
+      "lightning",
+      "lightning-rainy",
+      "windy",
+      "hail",
+      "exceptional",
+      "foo",
+    ]) {
+      const el = await mountNight(state);
+      expect(santa(el), state).toBeNull();
+      el.remove();
+    }
+  });
+
+  it("never flies by day, even in calm weather", async () => {
+    vi.setSystemTime(at(2026, 12, 15, 12, 0));
+    for (const state of ["sunny", "partlycloudy", "cloudy"]) {
+      const el = await mountNight(state, "above_horizon");
+      expect(santa(el), state).toBeNull();
+      el.remove();
+    }
   });
 
   it("only on calm nights with effects on", async () => {

@@ -3841,6 +3841,7 @@ var o6 = Q0`
   :host([data-effects-paused]) .vk-bg *::before,
   :host([data-effects-paused]) .vk-bg *::after,
   :host([data-effects-paused]) .vk-season *,
+  :host([data-effects-paused]) .vk-season__santa,
   :host([data-effects-paused]) .vk-season__santa *,
   :host([data-effects-paused]) .vk-season *::before,
   :host([data-effects-paused]) .vk-season *::after {
@@ -19840,7 +19841,7 @@ function Oq(e, t, i, a, r) {
   return f`
     <div class="section section-current">
       <div
-        class="main action-target ${e.santaOffsetS != null ? "main--santa" : ""}"
+        class=${e.santaOffsetS != null ? "main action-target main--santa" : "main action-target"}
       >
         <div class="main-text">
           ${e.showNameInCurrent ? f`<div class="location">${e.snap.name}</div>` : w}

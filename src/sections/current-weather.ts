@@ -707,9 +707,9 @@ export function renderCurrentWeatherSection(
   return html`
     <div class="section section-current">
       <div
-        class="main action-target ${ctx.santaOffsetS != null
-          ? "main--santa"
-          : ""}"
+        class=${ctx.santaOffsetS != null
+          ? "main action-target main--santa"
+          : "main action-target"}
       >
         <div class="main-text">
           ${ctx.showNameInCurrent
