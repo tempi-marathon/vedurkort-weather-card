@@ -45,6 +45,10 @@ describe("composeIconWithHat: every icon in every style", () => {
     }
   });
 
+  it("lets the hat reach past the icon box instead of cutting the pom-pom", () => {
+    expect(compose("moon-full", "fill", true)).toMatch(/^<svg style="overflow:visible"/);
+  });
+
   it("static icons get a still hat", () => {
     for (const style of STYLES) {
       for (const icon of ICONS) {

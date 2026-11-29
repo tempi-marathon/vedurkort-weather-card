@@ -161,6 +161,25 @@ export function hatOnDisc(
   // Overlap the outline by 1 unit so the hat sits on it, not above it.
   return hatAt(MOON.cx + off, surfaceY + 1 + sink, tilt, scale);
 }
+/**
+ * Transform that puts the middle of the hat (its centre is at (64, 64) in its
+ * own icon box) at `(x, y)`, rotated and scaled about that middle.
+ */
+export function hatCentredAt(
+  x: number,
+  y: number,
+  rotateDeg: number,
+  scale: number,
+): BeanieTransform {
+  const rad = (rotateDeg * Math.PI) / 180;
+  const arm = (BEANIE_ORIGIN.y - 64) * scale;
+  return {
+    dx: round1(x - BEANIE_ORIGIN.x - arm * Math.sin(rad)),
+    dy: round1(y - BEANIE_ORIGIN.y + arm * Math.cos(rad)),
+    rotateDeg: round1(rotateDeg),
+    scale,
+  };
+}
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
 const MOON_SCALES: Readonly<Partial<Record<MeteoconName, number>>> = {
@@ -192,8 +211,9 @@ export const BEANIE_TRANSFORMS: Readonly<
       ),
     ]),
   ),
-  // No moon to sit on: the hat sinks over the dashed outline, as if worn.
-  "moon-new": hatOnDisc(MOON.cx, 0.9, -6, 4),
+  // No moon to wear it: the hat has dropped into the empty disc and lies on
+  // its side at the bottom, like a discarded piece of clothing.
+  "moon-new": hatCentredAt(62, 79, -78, 0.8),
   "moon-full": hatOnDisc(MOON.cx, 1, 6),
 };
 

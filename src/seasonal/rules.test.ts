@@ -116,8 +116,8 @@ describe("beanie table (Christmas)", () => {
     expect(waning.scale).toBeLessThan(1);
   });
 
-  it("the new and full moon sit on top with a slight tilt", () => {
-    for (const icon of ["moon-new", "moon-full"] as MeteoconName[]) {
+  it("the full moon hat sits on top with a slight tilt", () => {
+    for (const icon of ["moon-full"] as MeteoconName[]) {
       const t = beanieTransform(icon)!;
       expect(Math.abs(t.rotateDeg), icon).toBeGreaterThan(0);
       expect(Math.abs(t.rotateDeg), icon).toBeLessThanOrEqual(10);
@@ -139,10 +139,11 @@ describe("beanie table (Christmas)", () => {
     expect(motion("moon-new")).toBeNull();
   });
 
-  it("the new moon hat sinks over the outline", () => {
-    const sunk = beanieTransform("moon-new")!;
-    const flat = hatOnDisc(64, 0.9, -6);
-    expect(sunk.dy).toBeGreaterThan(flat.dy);
+  it("the new moon hat lies on its side inside the empty disc", () => {
+    const t = beanieTransform("moon-new")!;
+    expect(Math.abs(t.rotateDeg)).toBeGreaterThanOrEqual(60);
+    // Lower than a hat worn on top of the disc would be.
+    expect(t.dy).toBeGreaterThan(hatOnDisc(64, 0.9).dy);
   });
 
   it("the generic clear-night icon is lit on the left, so the hat sits left", () => {

@@ -58,5 +58,8 @@ export function composeIconWithHat(
   const layer =
     `<g class="season-hat" aria-hidden="true"><g>${motionTag}` +
     `<g transform="${placement(transform)}">${hat}</g></g></g>`;
-  return iconSvg.replace(/<\/svg>\s*$/, `${layer}</svg>`);
+  // A hat on a high icon (or the pom-pom) can reach past the icon's box.
+  return iconSvg
+    .replace(/^\s*<svg\b/, '<svg style="overflow:visible"')
+    .replace(/<\/svg>\s*$/, `${layer}</svg>`);
 }
