@@ -38,7 +38,9 @@ function render(): void {
   const data = new FormData(form);
   const theme = String(data.get("theme"));
   const picked = String(data.get("state"));
-  const night = picked.endsWith("-night");
+  // "clear-night" is itself a condition; the other "-night" entries are
+  // a day condition shown with the sun below the horizon.
+  const night = picked.endsWith("-night") && picked !== "clear-night";
   const state = night ? picked.slice(0, -"-night".length) : picked;
   const appearance = String(data.get("appearance"));
   const width = String(data.get("width"));
