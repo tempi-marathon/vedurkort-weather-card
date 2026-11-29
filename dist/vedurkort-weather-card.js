@@ -5033,7 +5033,7 @@ var Va = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
   }
   .vk-season__santa {
     position: absolute;
-    top: 14%;
+    top: 22%;
     left: -80px;
     width: 72px;
     height: 30px;
@@ -5086,7 +5086,7 @@ var Va = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
     0%,
     4% {
       left: -80px;
-      top: 14%;
+      top: 22%;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -5103,7 +5103,7 @@ var Va = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
     10.51%,
     62% {
       left: -80px;
-      top: 32%;
+      top: 40%;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -5120,7 +5120,7 @@ var Va = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
     68.51%,
     100% {
       left: -80px;
-      top: 14%;
+      top: 22%;
       opacity: 0;
     }
   }
