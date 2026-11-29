@@ -37,7 +37,9 @@ function frame(caption: string, params: Record<string, string>): HTMLElement {
 function render(): void {
   const data = new FormData(form);
   const theme = String(data.get("theme"));
-  const state = String(data.get("state"));
+  const picked = String(data.get("state"));
+  const night = picked.endsWith("-night");
+  const state = night ? picked.slice(0, -"-night".length) : picked;
   const appearance = String(data.get("appearance"));
   const width = String(data.get("width"));
   const effects = data.get("effects") ? "1" : "0";
@@ -46,14 +48,22 @@ function render(): void {
   document.body.classList.toggle("dark", appearance === "dark");
   grid.style.setProperty("--w", `${Number(width) + 20}px`);
   grid.replaceChildren();
-  const common = { theme, state, appearance, width, effects };
+  const common: Record<string, string> = {
+    theme,
+    state,
+    appearance,
+    width,
+    effects,
+    soon: data.get("soon") ? "1" : "0",
+  };
+  if (night) common.night = "1";
   if (state === "clear-night") {
     for (const icon of PHASES) {
       const at = dateForPhase(base, icon);
       grid.append(frame(`${icon} (${at.toDateString()})`, { ...common, at: String(at.getTime()) }));
     }
   } else {
-    grid.append(frame(state, { ...common, at: String(new Date(y, m - 1, d, 12).getTime()) }));
+    grid.append(frame(picked, { ...common, at: String(new Date(y, m - 1, d, 12).getTime()) }));
   }
 }
 

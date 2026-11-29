@@ -81,6 +81,21 @@ describe("renderSeasonalLayer (New Year)", () => {
   });
 });
 
+describe("renderSeasonalLayer (Santa)", () => {
+  it("renders Santa only when the decoration says so", () => {
+    const on = mountLayer(deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" }));
+    expect(on.querySelector(".vk-season__santa .vk-season__santa-sleigh")).not.toBeNull();
+    expect(mountLayer(deco()).querySelector(".vk-season__santa")).toBeNull();
+  });
+
+  it("starts at the card's own offset in the loop", () => {
+    const d = deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" });
+    const host = document.createElement("div");
+    render(renderSeasonalLayer(d, { santaOffsetS: 42.5 }), host);
+    expect(host.querySelector(".vk-season__santa")!.getAttribute("style")).toContain("-42.50s");
+  });
+});
+
 describe("renderDecoratedMainIcon", () => {
   const icon = (n: string) =>
     n === "beanie"
@@ -114,6 +129,14 @@ describe("seasonal styles", () => {
     expect(css).toMatch(
       /@container \(max-width: 260px\)[\s\S]*\.vk-season__star--inner\s*\{[^}]*display:\s*none/,
     );
+  });
+  it("generates a position and burst keyframe for every firework", () => {
+    expect(css).toContain("@keyframes vk-season-fw-pos");
+    expect(css).toContain("@keyframes vk-season-fw-burst");
+    expect(css).toContain("@keyframes vk-season-santa-x");
+  });
+  it("stops Santa and the fireworks under reduced motion", () => {
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.vk-season__santa\s*\{[^}]*display:\s*none/);
   });
   it("uses theme colours, not fixed ones, for the lights", () => {
     expect(css).toContain("var(--primary-color");

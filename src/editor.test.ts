@@ -241,14 +241,14 @@ describe("editor seasonal theme", () => {
     ]);
   });
 
-  it("Christmas disables the effects toggle", async () => {
-    const { root } = await mount({ seasonal_theme: "christmas" });
+  it("Off disables the effects toggle", async () => {
+    const { root } = await mount({ seasonal_theme: "off" });
     expect(effects(root).disabled).toBe(true);
     expect(hint(root)).toBeDefined();
   });
 
   it("New Year and automatic enable the effects toggle and hide the hint", async () => {
-    for (const value of ["new_year", "auto"]) {
+    for (const value of ["christmas", "new_year", "auto"]) {
       const { root } = await mount({ seasonal_theme: value });
       expect(effects(root).disabled, value).toBe(false);
       expect(hint(root), value).toBeUndefined();

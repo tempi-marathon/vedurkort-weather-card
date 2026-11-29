@@ -8,6 +8,7 @@ import { BEANIE_ORIGIN, type BeanieTransform, type HatMotion } from "./rules";
  *   the hat gets a copy of it (same pivot, duration and easing), so the two
  *   can never fall out of step. Static icons have no such tag, so the hat
  *   just stays put.
+ * - `bob`: the front cloud floats up and down; the hat copies that tag.
  * - `sway`: a small slow sway for the sun, whose core does not move.
  *
  * Works on any icon style: the tag is read from the icon, not assumed.
@@ -16,6 +17,13 @@ import { BEANIE_ORIGIN, type BeanieTransform, type HatMotion } from "./rules";
 /** The moon's rocking animation tag (the one that rotates by a few degrees). */
 const MOON_ROCK_TAG =
   /<animateTransform\b[^>]*\btype="rotate"[^>]*\bvalues="-6 [^"]*"[^>]*\/>/;
+
+/**
+ * The front cloud's bobbing tag (a 3 px up/down translate). The secondary
+ * cloud uses the opposite phase, so the values tell them apart.
+ */
+const CLOUD_BOB_TAG =
+  /<animateTransform\b[^>]*\btype="translate"[^>]*\bvalues="0 0;0 -3;0 0"[^>]*\/>/;
 
 function swayTag(x: number, y: number): string {
   const v = (deg: number) => `${deg} ${x} ${y}`;
@@ -52,6 +60,8 @@ export function composeIconWithHat(
   let motionTag = "";
   if (motion?.kind === "follow") {
     motionTag = MOON_ROCK_TAG.exec(iconSvg)?.[0] ?? "";
+  } else if (motion?.kind === "bob") {
+    motionTag = CLOUD_BOB_TAG.exec(iconSvg)?.[0] ?? "";
   } else if (motion?.kind === "sway" && /<animate/.test(iconSvg)) {
     motionTag = swayTag(motion.x, motion.y);
   }

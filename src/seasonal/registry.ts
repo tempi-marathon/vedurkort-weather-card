@@ -13,7 +13,7 @@ export type EdgeKind = "lights" | "gold-line";
 /** Scene-gated extra edge decoration. */
 export type EdgeExtraKind = "drift";
 /** Motion effect. */
-export type EffectKind = "fireworks";
+export type EffectKind = "fireworks" | "santa";
 /** Touch added to the main current-conditions icon. */
 export type IconTouch = "beanie" | "sparkle";
 /** Named weather gates, implemented in `rules.ts`. */
@@ -54,13 +54,36 @@ export const MOON_ICONS: readonly MeteoconName[] = [
   "moon-waning-crescent",
 ];
 
+/**
+ * Cloud icons that get a beanie on the front cloud's right bump. Rain and
+ * snow are the same cloud with precipitation underneath.
+ */
+export const CLOUD_ICONS: readonly MeteoconName[] = [
+  "partly-cloudy-day",
+  "partly-cloudy-night",
+  "cloudy",
+  "overcast",
+  "overcast-day",
+  "overcast-night",
+  "overcast-day-rain",
+  "overcast-night-rain",
+  "overcast-day-snow",
+  "overcast-night-snow",
+  "rain",
+  "snow",
+];
+
 export const SEASONAL_THEMES: readonly SeasonalTheme[] = [
   {
     id: "christmas",
     window: { start: { month: 12, day: 1 }, end: { month: 12, day: 26 } },
     edge: "lights",
     edgeExtra: { kind: "drift", gate: "snow" },
-    iconRule: { touch: "beanie", icons: ["clear-day", ...MOON_ICONS] },
+    iconRule: {
+      touch: "beanie",
+      icons: ["clear-day", ...MOON_ICONS, ...CLOUD_ICONS],
+    },
+    effects: { kind: "santa", gate: "calmNight" },
   },
   {
     id: "new_year",

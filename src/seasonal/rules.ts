@@ -2,8 +2,10 @@ import type { BackgroundScene } from "../backgrounds/scenes";
 import type { MeteoconName } from "../icons/allowlist";
 import type { HaWeatherCondition } from "../types";
 import {
+  CLOUD_ICONS,
   getTheme,
   type EdgeKind,
+  type EffectKind,
   type GateId,
   type ResolvedSeasonalTheme,
   type ThemeId,
@@ -215,6 +217,10 @@ export const BEANIE_TRANSFORMS: Readonly<
   // its side at the bottom, like a discarded piece of clothing.
   "moon-new": hatCentredAt(51.5, 79, -78, 0.8),
   "moon-full": hatOnDisc(MOON.cx, 1, 6),
+  // Front cloud, right-hand bump (all cloud icons share this cloud shape).
+  ...Object.fromEntries(
+    CLOUD_ICONS.map((icon) => [icon, hatAt(81, 43.5, 12, 0.85)]),
+  ),
 };
 
 /** Beanie placement for `iconName`, or null when the icon gets none. */
@@ -231,6 +237,7 @@ export function beanieTransform(
 export type HatMotion =
   | { kind: "follow" }
   | { kind: "sway"; x: number; y: number }
+  | { kind: "bob" }
   | null;
 
 export type IconDecoration =
@@ -260,6 +267,7 @@ function hatMotionFor(iconName: MeteoconName): HatMotion {
   if (iconName === "clear-day") {
     return { kind: "sway", x: 64, y: SUN_CORE_TOP + 1 };
   }
+  if (CLOUD_ICONS.includes(iconName)) return { kind: "bob" };
   // The new moon is only an outline and does not move.
   return iconName === "moon-new" ? null : { kind: "follow" };
 }
@@ -273,6 +281,8 @@ export interface SeasonalDecoration {
   drift: boolean;
   /** The theme's motion effect is running (New Year: fireworks). */
   fireworks: boolean;
+  /** Santa's sleigh flies by (Christmas, calm night). */
+  santa: boolean;
   /** Touch for the main icon, if any. */
   icon: IconDecoration | null;
 }
@@ -298,15 +308,18 @@ export function buildDecoration(
     !!theme.edgeExtra &&
     theme.edgeExtra.kind === "drift" &&
     gateAllows(theme.edgeExtra.gate, input.scene, input.condition);
-  const fireworks =
-    !!theme.effects &&
+  const effectOn = (kind: EffectKind) =>
+    theme.effects?.kind === kind &&
     input.effectsEnabled &&
     gateAllows(theme.effects.gate, input.scene, input.condition);
+  const fireworks = effectOn("fireworks");
+  const santa = effectOn("santa");
   return {
     theme: theme.id,
     edge: theme.edge,
     drift,
     fireworks,
+    santa,
     icon: iconDecorationFor(theme.id, input.iconName),
   };
 }

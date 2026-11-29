@@ -6,10 +6,12 @@ import { css, unsafeCSS } from "lit";
  * bulb is a teardrop hanging from its socket. Only the alpha channel matters;
  * the colour comes from CSS so the lights follow the theme.
  */
-const svgUrl = (body: string, width: number): string =>
+const svgImage = (body: string, width: number, height: number): string =>
   `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} 24'>${body}</svg>`,
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} ${height}'>${body}</svg>`,
   )}")`;
+const svgUrl = (body: string, width: number): string =>
+  svgImage(body, width, 24);
 const WIRE_MASK = svgUrl(
   "<path d='M0 1Q18 10 36 1' fill='none' stroke='#000' stroke-width='1.4'/><rect x='16.4' y='5' width='3.2' height='3.4' rx='.7'/>",
   36,
@@ -22,6 +24,60 @@ const bulbMask = (k: number): string => {
     144,
   );
 };
+
+
+/** Burst start points (% of the 120 s loop) and where each one goes off. */
+const FIREWORK_BURSTS: ReadonlyArray<{ at: number; left: number; top: number }> =
+  [
+    { at: 2, left: 52, top: 26 },
+    { at: 14, left: 82, top: 20 },
+    { at: 33, left: 64, top: 52 },
+    { at: 47, left: 92, top: 44 },
+    { at: 66, left: 40, top: 22 },
+    { at: 83, left: 74, top: 36 },
+  ];
+
+/** Keyframes for the burst position and for every spark, from the table. */
+const FIREWORK_CSS = (() => {
+  const pos = FIREWORK_BURSTS.map(
+    (b) => `${b.at}%{left:${b.left}%;top:${b.top}%}`,
+  ).join("");
+  // A burst lasts about 2.4 s (2% of the loop): fade in fast, trails fly out.
+  const burst = FIREWORK_BURSTS.map(
+    (b) =>
+      `${b.at}.2%{opacity:1}` +
+      `${b.at + 2}%{opacity:0;transform:rotate(var(--rot)) translateY(-36px)}` +
+      `${b.at + 2.01}%{opacity:0;transform:rotate(var(--rot)) translateY(0)}`,
+  ).join("");
+  return (
+    `@keyframes vk-season-fw-pos{${pos}}` +
+    `@keyframes vk-season-fw-burst{0%{opacity:0;transform:rotate(var(--rot)) translateY(0)}${burst}100%{opacity:0}}`
+  );
+})();
+
+/** Santa, his sleigh and two reindeer, facing right. */
+const reindeer = (shift: string): string =>
+  `<g transform='${shift}' fill='#b98450' stroke='#b98450'>` +
+    "<ellipse cx='55' cy='14' rx='6' ry='3.3' stroke='none'/>" +
+    "<path d='M59 12L63 8' stroke-width='2.2' fill='none'/>" +
+    "<circle cx='64' cy='7.5' r='2.3' stroke='none'/>" +
+    "<path d='M51 16l-2 6M54 17l1 5M58 16l2 5M60 15l3 4' stroke-width='1.1' fill='none'/>" +
+    "<path d='M64 5.5l-1-4m1 2.2l2-2M66 7l2-3' stroke-width='.8' fill='none'/>" +
+    "<circle cx='66.2' cy='8.6' r='1' fill='#e02e2e' stroke='none'/></g>";
+const SANTA_IMAGE = svgImage(
+  reindeer("translate(-17 1.5)") +
+    reindeer("translate(0 0)") +
+    "<path d='M36 14.5H44M30 15H36' stroke='#e9b949' stroke-width='.8' fill='none'/>" +
+    "<path d='M4 8C4 12 6 14 9 14.5L10 22H31Q33 22 33 16V12H10Z' fill='#d9333f'/>" +
+    "<path d='M3 25H30Q35 25 35 20' stroke='#e9b949' stroke-width='1.5' fill='none' stroke-linecap='round'/>" +
+    "<path d='M13 22V25M27 22V25' stroke='#e9b949' stroke-width='1'/>" +
+    "<ellipse cx='20' cy='11' rx='4' ry='3.6' fill='#d9333f' stroke='#fff' stroke-width='.6'/>" +
+    "<circle cx='20' cy='6.2' r='2.1' fill='#ffd9b8'/>" +
+    "<circle cx='20.6' cy='8' r='1.5' fill='#fff'/>" +
+    "<path d='M17.8 5.5Q20 .8 23.6 4Z' fill='#d9333f'/><circle cx='23.8' cy='4.2' r='.9' fill='#fff'/>",
+  72,
+  30,
+);
 
 /**
  * Seasonal decoration layer. Sits above the weather scene (`.vk-bg`, z-index 0,
@@ -345,10 +401,11 @@ export const seasonalStyles = css`
 
   /*
    * ---- New Year: occasional fireworks ----
-   * One burst of 12 soft trails, moved between four positions on a 120 s
-   * loop, so a burst happens roughly every 24 to 36 seconds and only one is
-   * ever visible. Positions sit in the middle and right of the card, away from the main text on the left.
-   * Each card starts at a random offset so several cards do not fire in sync.
+   * One burst of 14 soft trails, moved between six positions on a 120 s loop,
+   * at uneven gaps (about 12 to 22 seconds), so only one is ever visible.
+   * Positions sit in the middle and right of the card, away from the main
+   * text on the left. Each card starts at a random offset so several cards
+   * do not fire in sync.
    */
   .vk-season__fireworks {
     position: absolute;
@@ -358,30 +415,13 @@ export const seasonalStyles = css`
     top: 26%;
     animation: vk-season-fw-pos 120s step-end infinite;
   }
-  @keyframes vk-season-fw-pos {
-    0% {
-      left: 52%;
-      top: 26%;
-    }
-    21% {
-      left: 80%;
-      top: 22%;
-    }
-    51% {
-      left: 62%;
-      top: 54%;
-    }
-    76% {
-      left: 92%;
-      top: 48%;
-    }
-  }
+  ${unsafeCSS(FIREWORK_CSS)}
   .vk-season__spark {
     position: absolute;
     left: -1px;
     top: -3px;
     width: 2px;
-    height: 7px;
+    height: 8px;
     border-radius: 2px;
     opacity: 0;
     background: linear-gradient(
@@ -401,60 +441,82 @@ export const seasonalStyles = css`
   .vk-season__spark:nth-child(3n) {
     --vk-spark: var(--accent-color, #ff9800);
   }
-  /* Bursts start at 2%, 22%, 52% and 77% of the loop and last about 2.4 s. */
-  @keyframes vk-season-fw-burst {
+
+  /*
+   * ---- Christmas: Santa's sleigh ----
+   * Crosses the sky left to right in about 10 s, twice per 150 s loop at
+   * uneven gaps, at a different height each time. The horizontal move and the
+   * gentle arc are on two elements so they can use different easing.
+   */
+  .vk-season__santa {
+    position: absolute;
+    top: 14%;
+    left: -80px;
+    width: 64px;
+    height: 28px;
+    opacity: 0;
+    animation: vk-season-santa-x 150s linear infinite;
+  }
+  .vk-season__santa-sleigh {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: ${unsafeCSS(SANTA_IMAGE)} center / contain no-repeat;
+    filter: drop-shadow(0 0 3px rgba(255, 236, 170, 0.75));
+    animation: vk-season-santa-arc 150s ease-in-out infinite;
+  }
+  @keyframes vk-season-santa-x {
     0%,
-    2% {
-      opacity: 0;
-      transform: rotate(var(--rot)) translateY(0);
-    }
-    2.2% {
-      opacity: 1;
-    }
     4% {
+      left: -80px;
+      top: 14%;
       opacity: 0;
-      transform: rotate(var(--rot)) translateY(-30px);
     }
-    4.01%,
-    22% {
-      opacity: 0;
-      transform: rotate(var(--rot)) translateY(0);
-    }
-    22.2% {
+    4.01% {
       opacity: 1;
     }
-    24% {
-      opacity: 0;
-      transform: rotate(var(--rot)) translateY(-30px);
-    }
-    24.01%,
-    52% {
-      opacity: 0;
-      transform: rotate(var(--rot)) translateY(0);
-    }
-    52.2% {
+    10.5% {
+      left: 100%;
       opacity: 1;
     }
-    54% {
+    10.51%,
+    62% {
+      left: -80px;
+      top: 32%;
       opacity: 0;
-      transform: rotate(var(--rot)) translateY(-30px);
     }
-    54.01%,
-    77% {
-      opacity: 0;
-      transform: rotate(var(--rot)) translateY(0);
-    }
-    77.2% {
+    62.01% {
       opacity: 1;
     }
-    79% {
-      opacity: 0;
-      transform: rotate(var(--rot)) translateY(-30px);
+    68.5% {
+      left: 100%;
+      opacity: 1;
     }
-    79.01%,
+    68.51%,
     100% {
+      left: -80px;
+      top: 14%;
       opacity: 0;
-      transform: rotate(var(--rot)) translateY(0);
+    }
+  }
+  @keyframes vk-season-santa-arc {
+    0%,
+    4% {
+      transform: translateY(6px) rotate(-6deg);
+    }
+    7.25% {
+      transform: translateY(-6px) rotate(0deg);
+    }
+    10.5%,
+    62% {
+      transform: translateY(6px) rotate(6deg);
+    }
+    65.25% {
+      transform: translateY(-6px) rotate(0deg);
+    }
+    68.5%,
+    100% {
+      transform: translateY(6px) rotate(6deg);
     }
   }
 
@@ -483,7 +545,8 @@ export const seasonalStyles = css`
     .vk-season__bulbs {
       opacity: 0.95;
     }
-    .vk-season__fireworks {
+    .vk-season__fireworks,
+    .vk-season__santa {
       display: none !important;
     }
   }

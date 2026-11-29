@@ -88,10 +88,10 @@ describe("msUntilNextLocalMidnight", () => {
 });
 
 describe("settingHasEffects", () => {
-  it("is false for off and Christmas, true for New Year and auto", async () => {
+  it("is false for off, true for every theme with effects and auto", async () => {
     const { settingHasEffects } = await import("./theme");
     expect(settingHasEffects("off")).toBe(false);
-    expect(settingHasEffects("christmas")).toBe(false);
+    expect(settingHasEffects("christmas")).toBe(true);
     expect(settingHasEffects("new_year")).toBe(true);
     expect(settingHasEffects("auto")).toBe(true);
   });

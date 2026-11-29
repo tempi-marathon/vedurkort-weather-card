@@ -286,9 +286,14 @@ describe("Christmas look (US2)", () => {
     expect(still.shadowRoot!.querySelector(".season-hat")).not.toBeNull();
   });
 
-  it("adds no beanie for partly cloudy, rain, snow or fog", async () => {
+  it("puts the beanie on partly cloudy, cloudy, rain and snow, but not on fog", async () => {
     vi.setSystemTime(at(2026, 12, 15));
-    for (const state of ["partlycloudy", "rainy", "snowy", "fog", "cloudy"]) {
+    for (const state of ["partlycloudy", "rainy", "snowy", "cloudy"]) {
+      const el = await mount(christmas, "skyline-weather-card", state);
+      expect(el.shadowRoot!.querySelector(".main-icon > svg .season-hat"), state).not.toBeNull();
+      el.remove();
+    }
+    for (const state of ["fog", "lightning", "hail"]) {
       const el = await mount(christmas, "skyline-weather-card", state);
       expect(el.shadowRoot!.querySelector(".season-hat"), state).toBeNull();
       expect(el.shadowRoot!.querySelector(".main-icon-wrap"), state).toBeNull();
@@ -308,7 +313,7 @@ describe("Christmas look (US2)", () => {
 
   it("keeps the card markup unchanged when no decoration applies", async () => {
     vi.setSystemTime(at(2026, 12, 15));
-    const el = await mount(christmas, "skyline-weather-card", "rainy");
+    const el = await mount(christmas, "skyline-weather-card", "fog");
     const icon = el.shadowRoot!.querySelector(".main > .main-icon");
     expect(icon).not.toBeNull();
   });

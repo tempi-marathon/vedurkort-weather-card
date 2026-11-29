@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BackgroundScene } from "../backgrounds/scenes";
 import type { MeteoconName } from "../icons/allowlist";
-import { MOON_ICONS, getTheme } from "./registry";
+import { CLOUD_ICONS, MOON_ICONS, getTheme } from "./registry";
 import { hatOnDisc } from "./rules";
 import {
   BEANIE_TRANSFORMS,
@@ -53,7 +53,7 @@ describe("driftAllowed (Christmas snow drift)", () => {
 });
 
 describe("beanie table (Christmas)", () => {
-  const eligible: MeteoconName[] = ["clear-day", ...MOON_ICONS];
+  const eligible: MeteoconName[] = ["clear-day", ...MOON_ICONS, ...CLOUD_ICONS];
 
   it("has an entry for every eligible icon", () => {
     for (const icon of eligible) {
@@ -69,12 +69,9 @@ describe("beanie table (Christmas)", () => {
 
   it("gives no beanie to other icons", () => {
     const others: MeteoconName[] = [
-      "partly-cloudy-day",
-      "partly-cloudy-night",
-      "overcast-day",
-      "overcast-night",
-      "rain",
-      "snow",
+      "overcast-day-sleet",
+      "overcast-day-hail",
+      "extreme-day-rain",
       "fog-night",
       "extreme-night",
       "extreme-day",
@@ -288,6 +285,23 @@ describe("buildDecoration", () => {
         condition: "rainy",
       })!.fireworks,
     ).toBe(false);
+  });
+
+  it("Christmas: Santa only with effects on and a calm night", () => {
+    const santa = (o: object) =>
+      buildDecoration({ ...base, theme: "christmas", ...o })!.santa;
+    expect(santa({ scene: "clear-night", condition: "clear-night" })).toBe(true);
+    expect(santa({ scene: "cloudy-night", condition: "cloudy" })).toBe(true);
+    expect(santa({ scene: "clear-night", condition: "clear-night", effectsEnabled: false })).toBe(false);
+    expect(santa({ scene: "clear-day", condition: "sunny" })).toBe(false);
+    expect(santa({ scene: "snow", condition: "snowy" })).toBe(false);
+    expect(santa({ scene: "clear-night", condition: "unknown" })).toBe(false);
+  });
+
+  it("New Year never has Santa", () => {
+    const d = buildDecoration({ ...base, theme: "new_year", scene: "clear-night", condition: "clear-night" })!;
+    expect(d.santa).toBe(false);
+    expect(d.fireworks).toBe(true);
   });
 
   it("Christmas never runs fireworks, whatever the effects option is", () => {

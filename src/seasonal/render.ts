@@ -13,7 +13,7 @@ import {
  */
 export function renderSeasonalLayer(
   deco: SeasonalDecoration,
-  options: { fireworksOffsetS?: number; now?: Date } = {},
+  options: { fireworksOffsetS?: number; santaOffsetS?: number; now?: Date } = {},
 ): TemplateResult {
   return html`
     <div class="vk-season vk-season--${deco.theme}" aria-hidden="true">
@@ -24,6 +24,22 @@ export function renderSeasonalLayer(
           ? renderFireworks(options.fireworksOffsetS ?? 0)
           : nothing
       }
+      ${deco.santa ? renderSanta(options.santaOffsetS ?? 0) : nothing}
+    </div>
+  `;
+}
+
+/** Santa's sleigh crossing the sky; the loop is long, so it is an occasional treat. */
+function renderSanta(offsetS: number): TemplateResult {
+  return html`
+    <div
+      class="vk-season__santa"
+      style="animation-delay:-${offsetS.toFixed(2)}s"
+    >
+      <span
+        class="vk-season__santa-sleigh"
+        style="animation-delay:-${offsetS.toFixed(2)}s"
+      ></span>
     </div>
   `;
 }
@@ -49,7 +65,7 @@ export const BALLOON_COLORS = ["gold", "black", "silver", "gold"] as const;
 const BALLOON_STRINGS = [4, 7, 5, 8];
 
 /** Particles in the single firework burst (cap: 16). */
-export const FIREWORK_PARTICLES = 12;
+export const FIREWORK_PARTICLES = 14;
 
 function renderFireworks(offsetS: number): TemplateResult {
   const particles = Array.from({ length: FIREWORK_PARTICLES }, (_, i) => i);

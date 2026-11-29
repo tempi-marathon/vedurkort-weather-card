@@ -3,6 +3,7 @@ import { getMeteoconSvg } from "../icons/meteocons";
 import type { IconStyle, MeteoconName } from "../icons/allowlist";
 import { composeIconWithHat } from "./compose";
 import { BEANIE_TRANSFORMS } from "./rules";
+import { CLOUD_ICONS } from "./registry";
 import { iconDecorationFor } from "./rules";
 
 const STYLES: IconStyle[] = ["fill", "flat", "line", "monochrome"];
@@ -36,11 +37,22 @@ describe("composeIconWithHat: every icon in every style", () => {
 
   it("copies the moon's rocking exactly, whichever style it comes from", () => {
     for (const style of STYLES) {
-      for (const icon of ICONS.filter((i) => i !== "clear-day" && i !== "moon-new")) {
+      for (const icon of ICONS.filter((i) => i.startsWith("moon-") && i !== "moon-new" || i === "clear-night")) {
         const out = compose(icon, style, true);
         const tags = out.match(/<animateTransform\b[^>]*values="-6 [^"]*"[^>]*\/>/g) ?? [];
         expect(tags.length, `${style} ${icon}`).toBe(2);
         expect(tags[0], `${style} ${icon}`).toBe(tags[1]);
+      }
+    }
+  });
+
+  it("copies the front cloud's bobbing on every cloud icon and style", () => {
+    const bob = /<animateTransform\b[^>]*type="translate"[^>]*values="0 0;0 -3;0 0"[^>]*\/>/g;
+    for (const style of STYLES) {
+      for (const icon of CLOUD_ICONS) {
+        const out = compose(icon, style, true);
+        const own = getMeteoconSvg(icon, style, true, "main").match(bob)!.length;
+        expect(out.match(bob)!.length, `${style} ${icon}`).toBe(own + 1);
       }
     }
   });

@@ -22,7 +22,7 @@ Home Assistant Lovelace weather card with **[Meteocons](https://meteocons.com/)*
 - **Meteocons** — styles `fill` / `flat` / `line` / `monochrome`, animated or static
 - Day/night condition icons; cloudy / precip / storm icons follow `cloud_coverage`
 - Optional CSS condition backgrounds (`off` / `static` / `animated`)
-- Optional **seasonal theme** — Christmas lights, snow drift and a beanie on the sun/moon, or a New Year gold edge with occasional fireworks; `auto` follows the calendar (see [Configuration](docs/02-configuration.md#seasonal-theme))
+- Optional **seasonal theme** — Christmas lights, snow drift, a beanie on the sun, moon and clouds and Santa's sleigh at night, or a New Year gold edge with occasional fireworks; `auto` follows the calendar (see [Configuration](docs/02-configuration.md#seasonal-theme))
 - Detail chips (sun, humidity, wind, UV, pressure, and more) with tap-to-open detail sheets
 - Reorder detail chips in the visual editor (drag or ▲/▼); smart chips show sun and moon on the row only near sunrise/sunset or a major moon phase (otherwise under More), and humidity, dew point and pressure only at extremes
 - Moon-phase icon on clear nights

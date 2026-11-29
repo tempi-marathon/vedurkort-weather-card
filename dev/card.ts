@@ -35,7 +35,7 @@ customElements.define("ha-card", HaCard);
 
 await import("../src/main");
 
-const night = q.get("state") === "clear-night";
+const night = q.get("night") === "1" || q.get("state") === "clear-night";
 const hass = {
   language: "en",
   locale: { language: "en" },
@@ -72,4 +72,9 @@ card.setConfig({
   seasonal_theme: q.get("theme") ?? "christmas",
   seasonal_effects: q.get("effects") !== "0",
 });
+// ?soon=1 starts the long effect loops just before their first fireworks
+// burst / Santa pass, so they can be seen without waiting.
+if (q.get("soon") === "1") {
+  Object.assign(card, { _fireworksOffsetS: 0, _santaOffsetS: 3 });
+}
 document.getElementById("host")!.append(card);

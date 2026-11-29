@@ -129,6 +129,8 @@ export class VedurkortWeatherCard extends LitElement {
    * several cards do not fire in sync and re-renders do not restart the loop.
    */
   private _fireworksOffsetS = Math.random() * 120;
+  /** Same for Santa's 150 s loop. */
+  private _santaOffsetS = Math.random() * 150;
   /** One-shot timer to the next local midnight while the theme is `auto`. */
   private _seasonTimer: ReturnType<typeof setTimeout> | undefined;
   /** Context of the last rendered current-weather section. */
@@ -1599,6 +1601,7 @@ export class VedurkortWeatherCard extends LitElement {
         ${seasonalDecoration
           ? renderSeasonalLayer(seasonalDecoration, {
               fireworksOffsetS: this._fireworksOffsetS,
+              santaOffsetS: this._santaOffsetS,
             })
           : nothing}
         <div class="content">
