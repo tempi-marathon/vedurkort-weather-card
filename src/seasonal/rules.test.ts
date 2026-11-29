@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BackgroundScene } from "../backgrounds/scenes";
 import type { MeteoconName } from "../icons/allowlist";
 import { MOON_ICONS, getTheme } from "./registry";
+import { hatOnDisc } from "./rules";
 import {
   BEANIE_TRANSFORMS,
   beanieTransform,
@@ -127,15 +128,21 @@ describe("beanie table (Christmas)", () => {
     expect(beanieTransform("clear-day")!.scale).toBeGreaterThanOrEqual(1.15);
   });
 
-  it("rocks with the animated moon, but not on the sun or the new moon", () => {
-    const rock = (i: MeteoconName) => {
+  it("moves with the animated moon, sways on the sun, stays still on the new moon", () => {
+    const motion = (i: MeteoconName) => {
       const d = iconDecorationFor("christmas", i);
-      return d?.kind === "beanie" ? d.rockPivot : undefined;
+      return d?.kind === "beanie" ? d.motion : undefined;
     };
-    expect(rock("moon-waning-crescent")).not.toBeNull();
-    expect(rock("clear-night")).not.toBeNull();
-    expect(rock("clear-day")).toBeNull();
-    expect(rock("moon-new")).toBeNull();
+    expect(motion("moon-waning-crescent")).toEqual({ kind: "follow" });
+    expect(motion("clear-night")).toEqual({ kind: "follow" });
+    expect(motion("clear-day")?.kind).toBe("sway");
+    expect(motion("moon-new")).toBeNull();
+  });
+
+  it("the new moon hat sinks over the outline", () => {
+    const sunk = beanieTransform("moon-new")!;
+    const flat = hatOnDisc(64, 0.9, -6);
+    expect(sunk.dy).toBeGreaterThan(flat.dy);
   });
 
   it("the generic clear-night icon is lit on the left, so the hat sits left", () => {

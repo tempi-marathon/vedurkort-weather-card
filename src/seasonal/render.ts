@@ -1,7 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import type { MeteoconName } from "../icons/allowlist";
+import { composeIconWithHat } from "./compose";
 import {
-  beanieStyle,
   newYearBalloonYear,
   type IconDecoration,
   type SeasonalDecoration,
@@ -131,48 +131,32 @@ function renderDrift(): TemplateResult {
   `;
 }
 
-/** Icon units (of 128) as a percentage of the icon box. */
-const pct = (units: number): number => Math.round((units / 128) * 10000) / 100;
-
 /**
- * Wrap the main icon so a decoration can sit on top of it. Only called when a
- * decoration applies; otherwise the card renders the bare icon as before.
+ * The main icon with its seasonal touch. A beanie is composed into the icon's
+ * own SVG (so it moves on the icon's clock); a sparkle is an overlay in a
+ * wrapper. Only called when a decoration applies.
  */
 export function renderDecoratedMainIcon(
-  mainIcon: TemplateResult,
+  iconName: MeteoconName,
   decoration: IconDecoration,
   icon: (name: MeteoconName) => string,
-  animated = false,
 ): TemplateResult {
+  if (decoration.kind === "beanie") {
+    const svg = composeIconWithHat(
+      icon(iconName),
+      icon("beanie"),
+      decoration.transform,
+      decoration.motion,
+    );
+    return html`<div class="main-icon" .innerHTML=${svg}></div>`;
+  }
   return html`
     <div class="main-icon-wrap">
-      ${mainIcon}
-      ${decoration.kind === "beanie"
-        ? renderHat(decoration, icon, animated)
-        : html`<span
-            class="season-sparkle season-sparkle--${decoration.side}"
-            aria-hidden="true"
-          ></span>`}
+      <div class="main-icon" .innerHTML=${icon(iconName)}></div>
+      <span
+        class="season-sparkle season-sparkle--${decoration.side}"
+        aria-hidden="true"
+      ></span>
     </div>
   `;
-}
-
-function renderHat(
-  decoration: Extract<IconDecoration, { kind: "beanie" }>,
-  icon: (name: MeteoconName) => string,
-  animated: boolean,
-): TemplateResult {
-  const pivot = decoration.rockPivot;
-  return html`<span
-    class=${animated && pivot ? "season-hat season-hat--rock" : "season-hat"}
-    aria-hidden="true"
-    style=${pivot
-      ? `--vk-rock-origin:${pct(pivot.x)}% ${pct(pivot.y)}%`
-      : ""}
-    ><span
-      class="season-hat__pose"
-      style=${beanieStyle(decoration.transform)}
-      .innerHTML=${icon("beanie")}
-    ></span
-  ></span>`;
 }

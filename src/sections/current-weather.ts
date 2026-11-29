@@ -722,15 +722,7 @@ export function renderCurrentWeatherSection(
           <div class="condition">${ctx.conditionText}</div>
         </div>
         ${ctx.seasonalIcon
-          ? renderDecoratedMainIcon(
-              html`<div
-                class="main-icon"
-                .innerHTML=${icon(ctx.iconName)}
-              ></div>`,
-              ctx.seasonalIcon,
-              icon,
-              ctx.config.animated_icons,
-            )
+          ? renderDecoratedMainIcon(ctx.iconName, ctx.seasonalIcon, icon)
           : html`<div
               class="main-icon"
               .innerHTML=${icon(ctx.iconName)}

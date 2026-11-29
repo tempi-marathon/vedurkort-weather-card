@@ -117,23 +117,6 @@ export const LIT_HORN_X: Readonly<Partial<Record<MeteoconName, number>>> = {
   "moon-waning-crescent": 43.5,
 };
 
-/**
- * The animated Meteocons moon rocks +-6 degrees about these points (3 s, ease
- * in-out); the hat rocks with it. (Static icons and the new moon do not move.)
- */
-export const MOON_ROCK_PIVOT: Readonly<
-  Partial<Record<MeteoconName, { x: number; y: number }>>
-> = {
-  "clear-night": { x: 63.9, y: 64 },
-  "moon-waxing-crescent": { x: 67.7, y: 67.7 },
-  "moon-first-quarter": { x: 65.7, y: 65.7 },
-  "moon-waxing-gibbous": { x: 64.5, y: 64.5 },
-  "moon-full": { x: 64, y: 64 },
-  "moon-waning-gibbous": { x: 63.5, y: 64.5 },
-  "moon-last-quarter": { x: 62.3, y: 65.7 },
-  "moon-waning-crescent": { x: 60.3, y: 67.7 },
-};
-
 /** Which side of the disc is lit (for the hat and for the sparkle). */
 export function litSide(iconName: MeteoconName): "left" | "right" {
   const x = LIT_HORN_X[iconName];
@@ -168,6 +151,7 @@ export function hatOnDisc(
   hornX: number,
   scale: number,
   tiltDeg?: number,
+  sink = 0,
 ): BeanieTransform {
   const off = Math.max(-MOON.r, Math.min(MOON.r, hornX - MOON.cx));
   const rawTilt = (Math.asin(off / MOON.r) * 180) / Math.PI;
@@ -175,7 +159,7 @@ export function hatOnDisc(
     tiltDeg ?? Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, rawTilt));
   const surfaceY = MOON.cy - Math.sqrt(MOON.r ** 2 - off ** 2);
   // Overlap the outline by 1 unit so the hat sits on it, not above it.
-  return hatAt(MOON.cx + off, surfaceY + 1, tilt, scale);
+  return hatAt(MOON.cx + off, surfaceY + 1 + sink, tilt, scale);
 }
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
@@ -208,7 +192,8 @@ export const BEANIE_TRANSFORMS: Readonly<
       ),
     ]),
   ),
-  "moon-new": hatOnDisc(MOON.cx, 0.9, -6),
+  // No moon to sit on: the hat sinks over the dashed outline, as if worn.
+  "moon-new": hatOnDisc(MOON.cx, 0.9, -6, 4),
   "moon-full": hatOnDisc(MOON.cx, 1, 6),
 };
 
@@ -219,13 +204,17 @@ export function beanieTransform(
   return BEANIE_TRANSFORMS[iconName] ?? null;
 }
 
+/**
+ * How the hat moves with an animated icon: `follow` the moon's own rocking, or
+ * `sway` gently about a point (the sun's core does not move).
+ */
+export type HatMotion =
+  | { kind: "follow" }
+  | { kind: "sway"; x: number; y: number }
+  | null;
+
 export type IconDecoration =
-  | {
-      kind: "beanie";
-      transform: BeanieTransform;
-      /** Rock about this point (icon units) with the animated moon. */
-      rockPivot: { x: number; y: number } | null;
-    }
+  | { kind: "beanie"; transform: BeanieTransform; motion: HatMotion }
   | { kind: "sparkle"; side: "left" | "right" };
 
 /**
@@ -241,20 +230,18 @@ export function iconDecorationFor(
   if (rule.touch === "beanie") {
     const transform = beanieTransform(iconName);
     return transform
-      ? { kind: "beanie", transform, rockPivot: MOON_ROCK_PIVOT[iconName] ?? null }
+      ? { kind: "beanie", transform, motion: hatMotionFor(iconName) }
       : null;
   }
   return { kind: "sparkle", side: litSide(iconName) };
 }
 
-/** CSS `style` value that places the beanie layer for `t` (percent of its box). */
-export function beanieStyle(t: BeanieTransform): string {
-  const pct = (units: number) => Math.round((units / 128) * 10000) / 100;
-  return (
-    `transform:translate(${pct(t.dx)}%,${pct(t.dy)}%) ` +
-    `rotate(${t.rotateDeg}deg) scale(${t.scale});` +
-    `transform-origin:${pct(BEANIE_ORIGIN.x)}% ${pct(BEANIE_ORIGIN.y)}%`
-  );
+function hatMotionFor(iconName: MeteoconName): HatMotion {
+  if (iconName === "clear-day") {
+    return { kind: "sway", x: 64, y: SUN_CORE_TOP + 1 };
+  }
+  // The new moon is only an outline and does not move.
+  return iconName === "moon-new" ? null : { kind: "follow" };
 }
 
 // --- Whole decoration set -------------------------------------------------

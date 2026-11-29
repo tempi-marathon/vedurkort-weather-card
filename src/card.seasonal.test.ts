@@ -251,33 +251,39 @@ describe("Christmas look (US2)", () => {
     vi.setSystemTime(at(2026, 12, 15));
     for (const state of ["sunny", "clear-night"]) {
       const el = await mount(christmas, "skyline-weather-card", state);
-      const wrap = el.shadowRoot!.querySelector(".main-icon-wrap");
-      expect(wrap, state).not.toBeNull();
-      const hat = wrap!.querySelector(".season-hat");
+      const hat = el.shadowRoot!.querySelector(".main-icon svg .season-hat");
       expect(hat, state).not.toBeNull();
       expect(hat!.getAttribute("aria-hidden")).toBe("true");
-      expect(
-        hat!.querySelector(".season-hat__pose")!.getAttribute("style"),
-      ).toMatch(/rotate\(/);
-      expect(hat!.innerHTML).toContain("<svg");
-      // The icon itself is untouched and still inside the wrapper.
-      expect(wrap!.querySelector(".main-icon svg")).not.toBeNull();
+      expect(hat!.querySelector("g[transform]")!.getAttribute("transform")).toMatch(
+        /rotate\(/,
+      );
+      expect(hat!.innerHTML).toContain("<path");
       el.remove();
     }
   });
 
-  it("the hat rocks with the animated moon only when icons are animated", async () => {
+  it("the hat moves on the icon's own clock: a copy of the moon's rocking, a gentle sway on the sun", async () => {
     vi.setSystemTime(at(2026, 12, 15));
-    const animated = await mount(christmas, "skyline-weather-card", "clear-night");
-    expect(animated.shadowRoot!.querySelector(".season-hat--rock")).not.toBeNull();
+    const rock = (el: HTMLElement) =>
+      el.shadowRoot!.querySelector(".season-hat animateTransform");
+    const moon = await mount(christmas, "skyline-weather-card", "clear-night");
+    const moonTags = [
+      ...moon.shadowRoot!.querySelectorAll(".main-icon animateTransform"),
+    ].filter((t) => t.getAttribute("values")?.startsWith("-6 "));
+    // The icon's own rocking tag plus the hat's copy, with identical timing.
+    expect(moonTags.length).toBe(2);
+    expect(moonTags[0].getAttribute("values")).toBe(moonTags[1].getAttribute("values"));
+    expect(moonTags[0].getAttribute("dur")).toBe(moonTags[1].getAttribute("dur"));
+    expect(rock(moon)).not.toBeNull();
+    const sun = await mount(christmas, "skyline-weather-card", "sunny");
+    expect(rock(sun)?.getAttribute("dur")).toBe("4s");
     const still = await mount(
       { ...christmas, animated_icons: false },
       "skyline-weather-card",
       "clear-night",
     );
-    expect(still.shadowRoot!.querySelector(".season-hat--rock")).toBeNull();
-    const sun = await mount(christmas, "skyline-weather-card", "sunny");
-    expect(sun.shadowRoot!.querySelector(".season-hat--rock")).toBeNull();
+    expect(rock(still)).toBeNull();
+    expect(still.shadowRoot!.querySelector(".season-hat")).not.toBeNull();
   });
 
   it("adds no beanie for partly cloudy, rain, snow or fog", async () => {

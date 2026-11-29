@@ -82,15 +82,25 @@ describe("renderSeasonalLayer (New Year)", () => {
 });
 
 describe("renderDecoratedMainIcon", () => {
-  const icon = () => "<svg></svg>";
-  const main = html`<div class="main-icon"></div>`;
+  const icon = (n: string) =>
+    n === "beanie"
+      ? '<svg viewBox="0 0 128 128"><path d="M0 0"/></svg>'
+      : '<svg viewBox="0 0 128 128"><path d="M1 1"/></svg>';
 
-  it("wraps the icon and adds a beanie layer", () => {
+  it("puts the beanie inside the icon's own SVG", () => {
     const d = deco();
     const host = document.createElement("div");
-    render(renderDecoratedMainIcon(main, d.icon!, icon), host);
+    render(renderDecoratedMainIcon("clear-day", d.icon!, icon), host);
+    expect(host.querySelector(".main-icon > svg .season-hat")).not.toBeNull();
+    expect(host.querySelector(".main-icon-wrap")).toBeNull();
+  });
+
+  it("wraps the icon for the sparkle", () => {
+    const d = deco({ theme: "new_year", iconName: "clear-night" });
+    const host = document.createElement("div");
+    render(renderDecoratedMainIcon("clear-night", d.icon!, icon), host);
     expect(host.querySelector(".main-icon-wrap > .main-icon")).not.toBeNull();
-    expect(host.querySelector(".main-icon-wrap > .season-hat")).not.toBeNull();
+    expect(host.querySelector(".main-icon-wrap > .season-sparkle")).not.toBeNull();
   });
 });
 
