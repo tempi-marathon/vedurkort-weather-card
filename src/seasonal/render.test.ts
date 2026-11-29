@@ -146,6 +146,13 @@ describe("seasonal styles", () => {
     expect(css).toContain("var(--fw-a");
     expect(css).not.toMatch(/vk-season-fw-pos/);
   });
+  it("keeps Santa within the top of the card, in pixels, whatever the card height", () => {
+    const x = css.slice(css.indexOf("@keyframes vk-season-santa-x"), css.indexOf("@keyframes vk-season-santa-depth"));
+    const tops = [...x.matchAll(/top:\s*([^;]+);/g)].map((m) => m[1]);
+    expect(tops.length).toBeGreaterThan(0);
+    for (const t of tops) expect(t, t).toMatch(/^\d+px$/);
+    expect(css).toMatch(/\.vk-season__santa\s*\{[^}]*top:\s*\d+px/);
+  });
   it("paints Santa's overlay above the content and keeps it click-through", () => {
     expect(css).toMatch(/\.vk-season-front\s*\{[^}]*pointer-events:\s*none/);
     expect(css).toMatch(/\.vk-season-front\s*\{[^}]*z-index:\s*2/);

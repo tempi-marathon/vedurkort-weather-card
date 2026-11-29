@@ -24,8 +24,8 @@ describe("buildShow", () => {
       for (const b of buildShow()) {
         expect(b.x).toBeGreaterThanOrEqual(34);
         expect(b.x).toBeLessThanOrEqual(96);
-        expect(b.y).toBeGreaterThanOrEqual(30);
-        expect(b.y).toBeLessThanOrEqual(68);
+        expect(b.y).toBeGreaterThanOrEqual(b.radius + 12);
+        expect(b.y).toBeLessThanOrEqual(150);
         expect(b.radius).toBeGreaterThanOrEqual(16);
         expect(b.radius).toBeLessThanOrEqual(44);
         expect(b.particles).toBeGreaterThanOrEqual(8);
@@ -50,6 +50,19 @@ describe("buildShow", () => {
     }
     expect(radii.size).toBeGreaterThan(10);
     expect(palettes.size).toBe(FIREWORK_PALETTES.length);
+  });
+
+  it("keeps most bursts in the current-weather area at the top", () => {
+    let near = 0;
+    let all = 0;
+    for (let n = 0; n < 400; n++) {
+      for (const b of buildShow()) {
+        all++;
+        if (b.y <= 92) near++;
+      }
+    }
+    expect(near / all).toBeGreaterThan(0.78);
+    expect(near / all).toBeLessThan(0.98);
   });
 
   it("gives bigger bursts more trails", () => {

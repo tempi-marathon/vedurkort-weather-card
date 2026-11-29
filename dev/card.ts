@@ -45,7 +45,16 @@ const hass = {
     "weather.home": {
       entity_id: "weather.home",
       state: q.get("state") ?? "clear-night",
-      attributes: { temperature: 1, humidity: 90, wind_speed: 20, friendly_name: "Home" },
+      attributes: {
+        temperature: 1,
+        humidity: 90,
+        wind_speed: 20,
+        wind_gust_speed: 32,
+        wind_bearing: 220,
+        pressure: 1012,
+        uv_index: 4,
+        friendly_name: "Home",
+      },
     },
     "sun.sun": {
       entity_id: "sun.sun",
@@ -72,6 +81,19 @@ card.setConfig({
   entity: "weather.home",
   seasonal_theme: q.get("theme") ?? "christmas",
   seasonal_effects: q.get("effects") !== "0",
+  // ?bg=animated|static|off, ?anim=0 for static icons, ?chips=1 for fake chips.
+  background: q.get("bg") ?? "off",
+  animated_icons: q.get("anim") !== "0",
+  ...(q.get("chips") === "1"
+    ? {
+        show_humidity: true,
+        show_wind: true,
+        show_pressure: true,
+        show_uv_index: true,
+        show_sun: true,
+        show_moon: true,
+      }
+    : {}),
 });
 // ?soon=1 brings the first fireworks show and Santa's first pass forward, so
 // they can be seen without waiting.

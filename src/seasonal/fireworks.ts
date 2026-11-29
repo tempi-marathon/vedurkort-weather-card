@@ -10,8 +10,9 @@
  */
 
 export interface FireworkBurst {
-  /** Position in the card, in percent. */
+  /** Horizontal position in the card (percent). */
   x: number;
+  /** Distance from the top of the card (px), so it does not depend on how tall the card is. */
   y: number;
   /** How far the trails fly (px): the size of the burst. */
   radius: number;
@@ -54,27 +55,39 @@ const between = (rng: Rng, [lo, hi]: [number, number]): number =>
 const whole = (rng: Rng, [lo, hi]: [number, number]): number =>
   Math.floor(between(rng, [lo, hi + 1]));
 
+/**
+ * Most bursts go off in the current-weather area at the top of the card (the
+ * first `NEAR_TOP_PX` pixels); now and then one goes off lower, so tall cards
+ * do not get all their fireworks far above the forecast.
+ */
+const NEAR_TOP_PX = 92;
+const LOWER_PX = 150;
+const LOWER_CHANCE = 0.15;
+
 /** One random show: 3 to 5 bursts that avoid sitting on top of each other. */
 export function buildShow(rng: Rng = Math.random): FireworkBurst[] {
   const count = whole(rng, BURSTS);
   const bursts: FireworkBurst[] = [];
   for (let i = 0; i < count; i++) {
+    const radius = Math.round(between(rng, SIZE));
+    const palette =
+      FIREWORK_PALETTES[Math.floor(rng() * FIREWORK_PALETTES.length)];
+    // Keep the whole burst below the top edge (lights, balloons).
+    const minY = radius + 12;
+    const maxY = rng() < LOWER_CHANCE ? LOWER_PX : NEAR_TOP_PX;
     let x = 0;
     let y = 0;
     // Middle and right of the card, away from the text on the left; try a few
     // times to stay clear of the bursts already placed.
     for (let attempt = 0; attempt < 8; attempt++) {
       x = between(rng, [34, 96]);
-      y = between(rng, [30, 68]);
-      if (bursts.every((b) => Math.abs(b.x - x) > 14 || Math.abs(b.y - y) > 20))
+      y = between(rng, [minY, Math.max(minY, maxY)]);
+      if (bursts.every((b) => Math.abs(b.x - x) > 14 || Math.abs(b.y - y) > 30))
         break;
     }
-    const radius = Math.round(between(rng, SIZE));
-    const palette =
-      FIREWORK_PALETTES[Math.floor(rng() * FIREWORK_PALETTES.length)];
     bursts.push({
       x: Math.round(x * 10) / 10,
-      y: Math.round(y * 10) / 10,
+      y: Math.round(y),
       radius,
       // Bigger bursts get more trails.
       particles: Math.min(MAX_PARTICLES, 6 + Math.round(radius / 5)),
@@ -93,7 +106,7 @@ function burstElement(b: FireworkBurst): HTMLElement {
   const el = document.createElement("span");
   el.className = "vk-season__fw";
   el.style.cssText =
-    `left:${b.x}%;top:${b.y}%;--fw-r:${b.radius}px;` +
+    `left:${b.x}%;top:${b.y}px;--fw-r:${b.radius}px;` +
     `--fw-a:${b.colors[0]};--fw-b:${b.colors[1]};` +
     `--fw-delay:${b.delayMs}ms;--fw-dur:${b.durationMs}ms`;
   for (let i = 0; i < b.particles; i++) {

@@ -57,7 +57,11 @@ function render(): void {
     width,
     effects,
     soon: data.get("soon") ? "1" : "0",
+    bg: String(data.get("bg")),
+    anim: data.get("anim") ? "1" : "0",
+    chips: data.get("chips") ? "1" : "0",
   };
+  grid.style.setProperty("--h", data.get("chips") ? "310px" : "230px");
   if (night) common.night = "1";
   if (state === "clear-night") {
     for (const icon of PHASES) {

@@ -125,8 +125,10 @@ export const seasonalStyles = css`
    */
   .vk-season__bulbs {
     filter: drop-shadow(
-      0 0 3px color-mix(in srgb, var(--vk-lamp) 85%, transparent)
-    );
+        0 0 2px color-mix(in srgb, var(--vk-lamp) 95%, transparent)
+      )
+      drop-shadow(0 0 6px color-mix(in srgb, var(--vk-lamp) 75%, transparent))
+      drop-shadow(0 0 12px color-mix(in srgb, var(--vk-lamp) 45%, transparent));
     animation: vk-season-blink 4.5s ease-in-out infinite;
   }
   .vk-season__bulbs i {
@@ -424,7 +426,9 @@ export const seasonalStyles = css`
   /*
    * ---- Christmas: Santa's sleigh ----
    * Crosses the sky left to right in about 10 s, twice per 150 s loop at
-   * uneven gaps and at a different height each time. Several nested layers
+   * uneven gaps and at a different height each time. The heights are fixed
+   * pixels from the top, so on a tall card (with forecasts below) he still
+   * stays within the current-weather section. Several nested layers
    * each carry one motion so they can use their own timing:
    *   .santa          flies across (eased, so it speeds up mid-sky), fades
    *   .santa-depth    far -> near -> far (smaller at the edges)
@@ -441,7 +445,7 @@ export const seasonalStyles = css`
   }
   .vk-season__santa {
     position: absolute;
-    top: 22%;
+    top: 26px;
     left: -80px;
     width: 72px;
     height: 30px;
@@ -494,7 +498,7 @@ export const seasonalStyles = css`
     0%,
     4% {
       left: -80px;
-      top: 22%;
+      top: 26px;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -511,7 +515,7 @@ export const seasonalStyles = css`
     10.51%,
     62% {
       left: -80px;
-      top: 40%;
+      top: 50px;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -528,7 +532,7 @@ export const seasonalStyles = css`
     68.51%,
     100% {
       left: -80px;
-      top: 22%;
+      top: 26px;
       opacity: 0;
     }
   }
