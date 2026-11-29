@@ -27,31 +27,43 @@ const bulbMask = (k: number): string => {
 
 
 /** Burst start points (% of the 120 s loop) and where each one goes off. */
-const FIREWORK_BURSTS: ReadonlyArray<{ at: number; left: number; top: number }> =
+export const FIREWORK_BURSTS: ReadonlyArray<{ at: number; left: number; top: number }> =
   [
-    { at: 2, left: 52, top: 26 },
-    { at: 14, left: 82, top: 20 },
-    { at: 33, left: 64, top: 52 },
-    { at: 47, left: 92, top: 44 },
-    { at: 66, left: 40, top: 22 },
-    { at: 83, left: 74, top: 36 },
+    { at: 2, left: 52, top: 40 },
+    { at: 14, left: 82, top: 36 },
+    { at: 33, left: 64, top: 62 },
+    { at: 47, left: 92, top: 56 },
+    { at: 66, left: 40, top: 38 },
+    { at: 83, left: 74, top: 50 },
   ];
 
-/** Keyframes for the burst position and for every spark, from the table. */
+/** A burst lasts this many % of the loop (1.4% of 120 s is about 1.7 s). */
+export const FIREWORK_LEN = 1.4;
+const pct = (n: number): string => `${n.toFixed(2)}%`;
+
+/**
+ * Keyframes for the burst position and for every spark, from the table.
+ * The position jumps half a percent before a burst starts and stays put until
+ * the next one, so a burst can never be moved while it is still showing. Each
+ * burst has its own explicit start (zero distance) and end, so the trails
+ * only move while it plays.
+ */
 const FIREWORK_CSS = (() => {
   const pos = FIREWORK_BURSTS.map(
-    (b) => `${b.at}%{left:${b.left}%;top:${b.top}%}`,
+    (b) => `${pct(b.at - 0.5)}{left:${b.left}%;top:${b.top}%}`,
   ).join("");
-  // A burst lasts about 2.4 s (2% of the loop): fade in fast, trails fly out.
+  const rest = "opacity:0;transform:rotate(var(--rot)) translateY(0)";
   const burst = FIREWORK_BURSTS.map(
     (b) =>
-      `${b.at}.2%{opacity:1}` +
-      `${b.at + 2}%{opacity:0;transform:rotate(var(--rot)) translateY(-36px)}` +
-      `${b.at + 2.01}%{opacity:0;transform:rotate(var(--rot)) translateY(0)}`,
+      `${pct(b.at)}{${rest};animation-timing-function:cubic-bezier(.1,.7,.3,1)}` +
+      `${pct(b.at + 0.15)}{opacity:1}` +
+      `${pct(b.at + FIREWORK_LEN * 0.55)}{opacity:1}` +
+      `${pct(b.at + FIREWORK_LEN)}{opacity:0;transform:rotate(var(--rot)) translateY(-34px)}` +
+      `${pct(b.at + FIREWORK_LEN + 0.05)}{${rest}}`,
   ).join("");
   return (
     `@keyframes vk-season-fw-pos{${pos}}` +
-    `@keyframes vk-season-fw-burst{0%{opacity:0;transform:rotate(var(--rot)) translateY(0)}${burst}100%{opacity:0}}`
+    `@keyframes vk-season-fw-burst{0%{${rest}}${burst}100%{${rest}}}`
   );
 })();
 
@@ -405,7 +417,7 @@ export const seasonalStyles = css`
   /*
    * ---- New Year: occasional fireworks ----
    * One burst of 14 soft trails, moved between six positions on a 120 s loop,
-   * at uneven gaps (about 12 to 22 seconds), so only one is ever visible.
+   * at uneven gaps (about 12 to 22 seconds), each lasting under 2 seconds, so only one is ever visible.
    * Positions sit in the middle and right of the card, away from the main
    * text on the left. Each card starts at a random offset so several cards
    * do not fire in sync.

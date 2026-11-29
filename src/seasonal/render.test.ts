@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from "lit";
 import { describe, expect, it } from "vitest";
-import { seasonalStyles } from "./styles";
+import { FIREWORK_BURSTS, FIREWORK_LEN, seasonalStyles } from "./styles";
 import { renderDecoratedMainIcon, renderSeasonalFront, renderSeasonalLayer } from "./render";
 import { buildDecoration } from "./rules";
 import { html } from "lit";
@@ -146,6 +146,26 @@ describe("seasonal styles", () => {
     expect(css).toContain("@keyframes vk-season-fw-pos");
     expect(css).toContain("@keyframes vk-season-fw-burst");
     expect(css).toContain("@keyframes vk-season-santa-x");
+  });
+  it("never moves a firework while it is showing, and keeps its trails still between bursts", () => {
+    const keyframes = (name: string) =>
+      css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?)\\}\\s*(?=@keyframes|\\.|\\}|$)`))?.[0] ?? "";
+    const pos = keyframes("vk-season-fw-pos");
+    const burst = keyframes("vk-season-fw-burst");
+    expect(pos).not.toBe("");
+    expect(burst).not.toBe("");
+    // Position jumps strictly between the end of one burst and the start of the next.
+    FIREWORK_BURSTS.forEach((b, i) => {
+      const jump = b.at - 0.5;
+      const prevEnd = i === 0 ? 0 : FIREWORK_BURSTS[i - 1].at + FIREWORK_LEN + 0.05;
+      expect(jump).toBeGreaterThan(prevEnd);
+      expect(pos).toContain(`${jump.toFixed(2)}%{left:${b.left}%;top:${b.top}%}`);
+      // Every burst starts from zero distance, so nothing creeps between bursts.
+      expect(burst).toContain(`${b.at.toFixed(2)}%{opacity:0;transform:rotate(var(--rot)) translateY(0)`);
+    });
+    // Percentages only ever go up.
+    const marks = [...burst.matchAll(/(\d+\.\d+|\d+)%\{/g)].map((m) => Number(m[1]));
+    expect(marks).toEqual([...marks].sort((a, b) => a - b));
   });
   it("paints Santa's overlay above the content and keeps it click-through", () => {
     expect(css).toMatch(/\.vk-season-front\s*\{[^}]*pointer-events:\s*none/);
