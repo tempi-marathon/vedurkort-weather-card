@@ -44,7 +44,7 @@ const SLEIGH_IMAGE = svgImage(
     "<path d='M4 8C4 12 6 14 9 14.5L10 22H31Q33 22 33 16V12H10Z' fill='#d9333f'/>" +
     "<path d='M3 25H30Q35 25 35 20' stroke='#e9b949' stroke-width='1.5' fill='none' stroke-linecap='round'/>" +
     "<path d='M13 22V25M27 22V25' stroke='#e9b949' stroke-width='1'/>" +
-    "<ellipse cx='20' cy='11' rx='4' ry='3.6' fill='#d9333f' stroke='#fff' stroke-width='.6'/>" +
+    "<ellipse cx='20' cy='11' rx='4' ry='3.6' fill='#ef4b57'/>" +
     "<circle cx='20' cy='6.2' r='2.1' fill='#ffd9b8'/>" +
     "<circle cx='20.6' cy='8' r='1.5' fill='#fff'/>" +
     "<path d='M17.8 5.5Q20 .8 23.6 4Z' fill='#d9333f'/><circle cx='23.8' cy='4.2' r='.9' fill='#fff'/>",
