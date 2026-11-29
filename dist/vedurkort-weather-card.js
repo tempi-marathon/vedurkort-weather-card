@@ -1539,7 +1539,7 @@ var a2, F = N((() => {
       seasonal_theme_new_year: "Nieuwjaar",
       seasonal_theme_hint: "Versiert de kaart voor Kerst en Nieuwjaar. Automatisch volgt de kalender en kan in latere versies meer seizoenen bevatten.",
       seasonal_effects: "Seizoenseffecten",
-      seasonal_effects_hint: "Effecten (vuurwerk) gelden alleen voor thema's die ze hebben, nu Nieuwjaar.",
+      seasonal_effects_hint: "Voegt extra beweging toe aan thema's die dat ondersteunen. Heeft geen effect op thema's zonder.",
       show_current_weather: "Huidig weer tonen",
       current_detail_hint: "Details verschijnen alleen op de kaart wanneer de weerentiteit of een sensor een waarde heeft.",
       smart_chips: "Slimme details",
@@ -3171,7 +3171,7 @@ function x5(e) {
   return qa.includes(e) ? e : "off";
 }
 function k5(e) {
-  return e === void 0 ? !0 : typeof e == "string" ? ![
+  return e == null ? !0 : typeof e == "string" ? ![
     "",
     "false",
     "0",
@@ -6984,7 +6984,7 @@ function B6(e, t, i, a) {
   let n = "";
   a?.kind === "follow" ? n = L6.exec(e)?.[0] ?? "" : a?.kind === "bob" ? n = H6.exec(e)?.[0] ?? "" : a?.kind === "sway" && /<animate/.test(e) && (n = $6(a.x, a.y));
   const s = `<g class="season-hat" aria-hidden="true"><g>${n}<g transform="${O6(i)}">${r}</g></g></g>`;
-  return e.replace(/^\s*<svg\b/, '<svg style="overflow:visible"').replace(/<\/svg>\s*$/, `${s}</svg>`);
+  return e.replace(/^\s*<svg\b/, () => '<svg style="overflow:visible"').replace(/<\/svg>\s*$/, () => `${s}</svg>`);
 }
 var fr = [
   ["#ffd45e", "#fff3b0"],

@@ -222,9 +222,12 @@ export class VedurkortWeatherCard extends LitElement {
   }
 
   /**
-   * While the seasonal theme is `auto` and the card is on screen, re-render at
-   * each local midnight so a window boundary flips without a page reload.
-   * Forced and off themes never depend on a timer.
+   * While the seasonal theme is `auto` and the card is connected, re-render at
+   * each local midnight so a window boundary flips without a page reload. A
+   * card that is scrolled away or in a hidden tab still gets the cheap timer:
+   * the re-render is skipped by the browser while hidden, and the tab wake-up
+   * handler re-resolves the theme on return. Forced and off themes never
+   * depend on a timer.
    */
   private _syncSeasonTimer(): void {
     if (this._seasonTimer !== undefined) {
@@ -1493,6 +1496,8 @@ export class VedurkortWeatherCard extends LitElement {
     );
     const scene = conditionToScene(snap.condition, snap.isDay, escalate);
     const seasonalDecoration = buildDecoration({
+      // The date is the local date of the device showing the card (not Home
+      // Assistant's time zone); this is documented for the `auto` option.
       theme: resolveSeasonalTheme(this._config.seasonal_theme, new Date()),
       scene,
       condition: snap.condition,

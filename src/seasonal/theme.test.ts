@@ -39,8 +39,9 @@ describe("normalizeSeasonalTheme", () => {
 });
 
 describe("normalizeSeasonalEffects", () => {
-  it("absent means true", () => {
+  it("absent or empty (YAML null) means true", () => {
     expect(normalizeSeasonalEffects(undefined)).toBe(true);
+    expect(normalizeSeasonalEffects(null)).toBe(true);
   });
   it("keeps booleans", () => {
     expect(normalizeSeasonalEffects(true)).toBe(true);
@@ -57,7 +58,6 @@ describe("normalizeSeasonalEffects", () => {
   it("coerces other values to boolean", () => {
     expect(normalizeSeasonalEffects(0)).toBe(false);
     expect(normalizeSeasonalEffects(1)).toBe(true);
-    expect(normalizeSeasonalEffects(null)).toBe(false);
   });
 });
 

@@ -23,11 +23,12 @@ export function normalizeSeasonalTheme(value: unknown): SeasonalThemeSetting {
 }
 
 /**
- * Coerced to boolean; absent means true. The strings "false", "0", "off" and
+ * Coerced to boolean; absent means true, and so does an empty value (YAML
+ * `seasonal_effects:` parses to null). The strings "false", "0", "off" and
  * "no" count as false, because hand-written YAML often quotes booleans.
  */
 export function normalizeSeasonalEffects(value: unknown): boolean {
-  if (value === undefined) return true;
+  if (value === undefined || value === null) return true;
   if (typeof value === "string") {
     return !["", "false", "0", "off", "no"].includes(
       value.trim().toLowerCase(),

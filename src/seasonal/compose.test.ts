@@ -77,6 +77,16 @@ describe("composeIconWithHat: every icon in every style", () => {
     }
   });
 
+  it("copies the hat and the icon literally, even when they contain $ sequences", () => {
+    const icon = '<svg viewBox="0 0 128 128"><path id="a$&b" d="M0 0"/></svg>';
+    const hat = '<svg viewBox="0 0 128 128"><path id="h$&$1$`$\'" d="M1 1"/></svg>';
+    const out = composeIconWithHat(icon, hat, BEANIE_TRANSFORMS["clear-day"]!, null);
+    expect(out).toContain('id="a$&b"');
+    expect(out).toContain('id="h$&$1$`$\'"');
+    expect(out.match(/<svg\b/g)!.length).toBe(1);
+    expect(out.endsWith("</svg>")).toBe(true);
+  });
+
   it("leaves the icon alone when it is not an svg", () => {
     expect(composeIconWithHat("nope", "<svg></svg>", BEANIE_TRANSFORMS["clear-day"]!, null)).toBe("nope");
   });

@@ -140,7 +140,11 @@ export class SeasonFireworksElement extends HTMLElement {
     }, ms);
   }
 
-  /** The card marks itself paused when off-screen, hidden or reduced motion. */
+  /**
+   * The card marks itself paused when off-screen, hidden or reduced motion.
+   * The `background` mode is deliberately not consulted: seasonal effects
+   * have their own switch (`seasonal_effects`), see the docs.
+   */
   private _paused(): boolean {
     const host = (this.getRootNode() as ShadowRoot).host;
     return !!host && host.hasAttribute("data-effects-paused");

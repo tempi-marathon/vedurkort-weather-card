@@ -897,7 +897,7 @@ const STRINGS = {
       "Versiert de kaart voor Kerst en Nieuwjaar. Automatisch volgt de kalender en kan in latere versies meer seizoenen bevatten.",
     seasonal_effects: "Seizoenseffecten",
     seasonal_effects_hint:
-      "Effecten (vuurwerk) gelden alleen voor thema's die ze hebben, nu Nieuwjaar.",
+      "Voegt extra beweging toe aan thema's die dat ondersteunen. Heeft geen effect op thema's zonder.",
     show_current_weather: "Huidig weer tonen",
     current_detail_hint:
       "Details verschijnen alleen op de kaart wanneer de weerentiteit of een sensor een waarde heeft.",
