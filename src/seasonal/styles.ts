@@ -445,7 +445,7 @@ export const seasonalStyles = css`
   }
   .vk-season__santa {
     position: absolute;
-    top: 26px;
+    top: 38px;
     left: -80px;
     width: 72px;
     height: 30px;
@@ -498,7 +498,7 @@ export const seasonalStyles = css`
     0%,
     4% {
       left: -80px;
-      top: 26px;
+      top: 38px;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -515,7 +515,7 @@ export const seasonalStyles = css`
     10.51%,
     62% {
       left: -80px;
-      top: 50px;
+      top: 58px;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -532,7 +532,7 @@ export const seasonalStyles = css`
     68.51%,
     100% {
       left: -80px;
-      top: 26px;
+      top: 38px;
       opacity: 0;
     }
   }

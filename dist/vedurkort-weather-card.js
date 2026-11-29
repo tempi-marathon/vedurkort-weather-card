@@ -5005,7 +5005,7 @@ var Ga = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
   }
   .vk-season__santa {
     position: absolute;
-    top: 26px;
+    top: 38px;
     left: -80px;
     width: 72px;
     height: 30px;
@@ -5058,7 +5058,7 @@ var Ga = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
     0%,
     4% {
       left: -80px;
-      top: 26px;
+      top: 38px;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -5075,7 +5075,7 @@ var Ga = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
     10.51%,
     62% {
       left: -80px;
-      top: 50px;
+      top: 58px;
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -5092,7 +5092,7 @@ var Ga = (e, t, i) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns=
     68.51%,
     100% {
       left: -80px;
-      top: 26px;
+      top: 38px;
       opacity: 0;
     }
   }
