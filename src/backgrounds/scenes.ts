@@ -530,6 +530,7 @@ export const backgroundStyles = css`
   :host([data-effects-paused]) .vk-bg *::before,
   :host([data-effects-paused]) .vk-bg *::after,
   :host([data-effects-paused]) .vk-season *,
+  :host([data-effects-paused]) .vk-season-front *,
   :host([data-effects-paused]) .vk-season *::before,
   :host([data-effects-paused]) .vk-season *::after,
   :host([data-effects-paused]) .season-sparkle,

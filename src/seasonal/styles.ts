@@ -455,6 +455,14 @@ export const seasonalStyles = css`
    *   .santa-path     gentle wave; the tilt follows the slope of the wave
    *   .reindeer       leaps; .sleigh swings behind it on the reins
    */
+  .vk-season-front {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--ha-card-border-radius, 12px);
+    pointer-events: none;
+    z-index: 2;
+  }
   .vk-season__santa {
     position: absolute;
     top: 14%;
@@ -637,7 +645,7 @@ export const seasonalStyles = css`
       opacity: 0.95;
     }
     .vk-season__fireworks,
-    .vk-season__santa {
+    .vk-season-front {
       display: none !important;
     }
   }

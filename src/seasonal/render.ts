@@ -13,7 +13,7 @@ import {
  */
 export function renderSeasonalLayer(
   deco: SeasonalDecoration,
-  options: { fireworksOffsetS?: number; santaOffsetS?: number; now?: Date } = {},
+  options: { fireworksOffsetS?: number; now?: Date } = {},
 ): TemplateResult {
   return html`
     <div class="vk-season vk-season--${deco.theme}" aria-hidden="true">
@@ -24,9 +24,23 @@ export function renderSeasonalLayer(
           ? renderFireworks(options.fireworksOffsetS ?? 0)
           : nothing
       }
-      ${deco.santa ? renderSanta(options.santaOffsetS ?? 0) : nothing}
     </div>
   `;
+}
+
+/**
+ * Overlay painted above the card content (still click-through and aria-hidden):
+ * Santa's sleigh flies in front of the text and the icon. It cannot live in
+ * the seasonal layer, whose stacking context keeps it below the content.
+ */
+export function renderSeasonalFront(
+  deco: SeasonalDecoration,
+  santaOffsetS = 0,
+): TemplateResult | typeof nothing {
+  if (!deco.santa) return nothing;
+  return html`<div class="vk-season-front" aria-hidden="true">
+    ${renderSanta(santaOffsetS)}
+  </div>`;
 }
 
 /**

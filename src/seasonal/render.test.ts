@@ -2,7 +2,7 @@
 import { render } from "lit";
 import { describe, expect, it } from "vitest";
 import { seasonalStyles } from "./styles";
-import { renderDecoratedMainIcon, renderSeasonalLayer } from "./render";
+import { renderDecoratedMainIcon, renderSeasonalFront, renderSeasonalLayer } from "./render";
 import { buildDecoration } from "./rules";
 import { html } from "lit";
 
@@ -81,21 +81,30 @@ describe("renderSeasonalLayer (New Year)", () => {
   });
 });
 
-describe("renderSeasonalLayer (Santa)", () => {
+describe("renderSeasonalFront (Santa)", () => {
+  const night = () =>
+    deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" });
+  const mountFront = (d: ReturnType<typeof deco>, offset?: number) => {
+    const host = document.createElement("div");
+    render(renderSeasonalFront(d, offset), host);
+    return host;
+  };
+
   it("renders Santa only when the decoration says so", () => {
-    const on = mountLayer(deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" }));
-    expect(on.querySelector(".vk-season__santa .vk-season__reindeer")).not.toBeNull();
-    for (const part of ["sleigh", "santa-trail", "santa-path", "santa-depth"]) {
+    const on = mountFront(night());
+    expect(on.querySelector(".vk-season-front")!.getAttribute("aria-hidden")).toBe("true");
+    for (const part of ["reindeer", "sleigh", "santa-trail", "santa-path", "santa-depth"]) {
       expect(on.querySelector(`.vk-season__${part}`), part).not.toBeNull();
     }
-    expect(mountLayer(deco()).querySelector(".vk-season__santa")).toBeNull();
+    expect(mountFront(deco()).querySelector(".vk-season-front")).toBeNull();
+  });
+
+  it("is not part of the seasonal layer, so it can sit above the content", () => {
+    expect(mountLayer(night()).querySelector(".vk-season__santa")).toBeNull();
   });
 
   it("starts at the card's own offset in the loop", () => {
-    const d = deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" });
-    const host = document.createElement("div");
-    render(renderSeasonalLayer(d, { santaOffsetS: 42.5 }), host);
-    expect(host.querySelector(".vk-season__santa")!.getAttribute("style")).toContain("-42.50s");
+    expect(mountFront(night(), 42.5).querySelector(".vk-season__santa")!.getAttribute("style")).toContain("-42.50s");
   });
 });
 
@@ -138,8 +147,12 @@ describe("seasonal styles", () => {
     expect(css).toContain("@keyframes vk-season-fw-burst");
     expect(css).toContain("@keyframes vk-season-santa-x");
   });
+  it("paints Santa's overlay above the content and keeps it click-through", () => {
+    expect(css).toMatch(/\.vk-season-front\s*\{[^}]*pointer-events:\s*none/);
+    expect(css).toMatch(/\.vk-season-front\s*\{[^}]*z-index:\s*2/);
+  });
   it("stops Santa and the fireworks under reduced motion", () => {
-    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.vk-season__santa\s*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.vk-season-front\s*\{[^}]*display:\s*none/);
   });
   it("uses theme colours, not fixed ones, for the lights", () => {
     expect(css).toContain("var(--primary-color");
