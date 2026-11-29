@@ -479,17 +479,17 @@ export const seasonalStyles = css`
   }
   .vk-season__santa-path {
     filter: drop-shadow(0 0 3px rgba(255, 236, 170, 0.75));
-    animation: vk-season-santa-wave 5s ease-in-out infinite;
+    animation: vk-season-santa-wave 10s ease-in-out infinite;
   }
   .vk-season__reindeer {
     background: ${unsafeCSS(REINDEER_IMAGE)} center / contain no-repeat;
     transform-origin: 80% 60%;
-    animation: vk-season-santa-leap 0.8s ease-in-out infinite;
+    animation: vk-season-santa-leap 1.4s ease-in-out infinite;
   }
   .vk-season__sleigh {
     background: ${unsafeCSS(SLEIGH_IMAGE)} center / contain no-repeat;
     transform-origin: 60% 50%;
-    animation: vk-season-santa-swing 0.8s ease-in-out -0.25s infinite;
+    animation: vk-season-santa-swing 1.4s ease-in-out -0.4s infinite;
   }
   /* Two faint gold sparks left behind the sleigh. */
   .vk-season__santa-trail {
@@ -568,38 +568,38 @@ export const seasonalStyles = css`
       transform: scale(0.6);
     }
   }
-  /* Two waves per pass; nose up while climbing, nose down while diving. */
+  /* One slow wave per pass; nose up while climbing, nose down while diving. */
   @keyframes vk-season-santa-wave {
     0%,
     100% {
-      transform: translateY(0) rotate(-5deg);
+      transform: translateY(0) rotate(-2deg);
     }
     25% {
-      transform: translateY(-5px) rotate(0deg);
+      transform: translateY(-2.5px) rotate(0deg);
     }
     50% {
-      transform: translateY(0) rotate(5deg);
+      transform: translateY(0) rotate(2deg);
     }
     75% {
-      transform: translateY(5px) rotate(0deg);
+      transform: translateY(2.5px) rotate(0deg);
     }
   }
   @keyframes vk-season-santa-leap {
     0%,
     100% {
-      transform: translateY(1px) rotate(2deg);
+      transform: translateY(0.5px) rotate(1deg);
     }
     50% {
-      transform: translateY(-1.5px) rotate(-3deg);
+      transform: translateY(-0.8px) rotate(-1.5deg);
     }
   }
   @keyframes vk-season-santa-swing {
     0%,
     100% {
-      transform: rotate(-2.5deg);
+      transform: rotate(-1.2deg);
     }
     50% {
-      transform: rotate(2.5deg);
+      transform: rotate(1.2deg);
     }
   }
   @keyframes vk-season-santa-twinkle {
