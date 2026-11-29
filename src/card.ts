@@ -10,7 +10,7 @@ import { conditionToScene, renderBackground } from "./backgrounds/scenes";
 import { computeCardSize } from "./card-size";
 import { cardStyles } from "./card-styles";
 import { resolveSeasonalTheme } from "./seasonal/registry";
-import { renderSeasonalFront, renderSeasonalLayer } from "./seasonal/render";
+import { renderSeasonalLayer } from "./seasonal/render";
 import { buildDecoration } from "./seasonal/rules";
 import { msUntilNextLocalMidnight } from "./seasonal/theme";
 import {
@@ -1563,6 +1563,7 @@ export class VedurkortWeatherCard extends LitElement {
       snap,
       iconName,
       seasonalIcon: seasonalDecoration?.icon ?? null,
+      santaOffsetS: seasonalDecoration?.santa ? this._santaOffsetS : null,
       language,
       alerts,
       showAlertsStrip,
@@ -1694,9 +1695,6 @@ export class VedurkortWeatherCard extends LitElement {
                   : nothing}
               `}
         </div>
-        ${seasonalDecoration
-          ? renderSeasonalFront(seasonalDecoration, this._santaOffsetS)
-          : nothing}
       </ha-card>
       ${renderAlertsDialog(
         alerts,

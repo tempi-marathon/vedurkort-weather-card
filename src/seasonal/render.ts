@@ -28,25 +28,13 @@ export function renderSeasonalLayer(
 }
 
 /**
- * Overlay painted above the card content (still click-through and aria-hidden):
- * Santa's sleigh flies in front of the text and the icon. It cannot live in
- * the seasonal layer, whose stacking context keeps it below the content.
- */
-export function renderSeasonalFront(
-  deco: SeasonalDecoration,
-  santaOffsetS = 0,
-): TemplateResult | typeof nothing {
-  if (!deco.santa) return nothing;
-  return html`<div class="vk-season-front" aria-hidden="true">
-    ${renderSanta(santaOffsetS)}
-  </div>`;
-}
-
-/**
- * Santa's sleigh crossing the sky. The loop is long, so it is an occasional
+ * Santa's sleigh crossing the sky. It is rendered inside the hero row of the
+ * current-weather section (between the weather icon and the text), so he
+ * flies in front of the icon and behind the temperature and other text, and
+ * his height follows that row. The loop is long, so he is an occasional
  * treat; each layer carries one motion (see the styles).
  */
-function renderSanta(offsetS: number): TemplateResult {
+export function renderSanta(offsetS: number): TemplateResult {
   const delay = `animation-delay:-${offsetS.toFixed(2)}s`;
   return html`
     <div class="vk-season__santa" style=${delay}>

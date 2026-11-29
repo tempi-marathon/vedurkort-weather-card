@@ -9,7 +9,7 @@ import {
   uvIndexIcon,
 } from "../icons/condition-map";
 import type { MeteoconName } from "../icons/allowlist";
-import { renderDecoratedMainIcon } from "../seasonal/render";
+import { renderDecoratedMainIcon, renderSanta } from "../seasonal/render";
 import type { IconDecoration } from "../seasonal/rules";
 import { localize } from "../localize";
 import { tipWrap } from "../ui/tooltip";
@@ -53,6 +53,8 @@ export interface CurrentWeatherContext {
   iconName: MeteoconName;
   /** Seasonal touch for the main icon (beanie), when one applies. */
   seasonalIcon?: IconDecoration | null;
+  /** Start offset (s) of Santa's sleigh in the hero row, or null for no sleigh. */
+  santaOffsetS?: number | null;
   language: string | undefined;
   alerts: WeatherAlert[];
   showAlertsStrip: boolean;
@@ -704,7 +706,11 @@ export function renderCurrentWeatherSection(
 
   return html`
     <div class="section section-current">
-      <div class="main action-target">
+      <div
+        class="main action-target ${ctx.santaOffsetS != null
+          ? "main--santa"
+          : ""}"
+      >
         <div class="main-text">
           ${ctx.showNameInCurrent
             ? html`<div class="location">${ctx.snap.name}</div>`
@@ -727,6 +733,7 @@ export function renderCurrentWeatherSection(
               class="main-icon"
               .innerHTML=${icon(ctx.iconName)}
             ></div>`}
+        ${ctx.santaOffsetS != null ? renderSanta(ctx.santaOffsetS) : nothing}
       </div>
 
       ${ctx.showAlertsStrip

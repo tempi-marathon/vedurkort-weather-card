@@ -110,11 +110,20 @@ if (q.get("soon") === "1") {
 if (q.get("freeze") === "1") {
   fireworkTiming.firstMs = [1000, 1000];
   fireworkTiming.gapMs = [700, 700];
-  Object.assign(card, { _santaOffsetS: 9.5 });
+  // ?santa=<seconds> picks the point in the 150 s loop (6 to 15.75 s is the first pass).
+  Object.assign(card, { _santaOffsetS: Number(q.get("santa")) || 9.5 });
   setTimeout(() => {
     const style = document.createElement("style");
     style.textContent = "*,*::before,*::after{animation-play-state:paused!important}";
     card.shadowRoot!.append(style);
+    // ?santaleft=<px> pins the sleigh at that distance from the left of the hero row.
+    const pin = q.get("santaleft");
+    const sa = card.shadowRoot!.querySelector(".vk-season__santa") as HTMLElement | null;
+    if (pin !== null && sa) {
+      sa.style.cssText += `;animation:none;opacity:1;left:${Number(pin)}px`;
+      const depth = sa.querySelector(".vk-season__santa-depth") as HTMLElement | null;
+      if (depth) depth.style.animation = "none";
+    }
     // Pausing CSS does not stop the element's own timers, which clear the bursts.
     const fw = card.shadowRoot!.querySelector("vk-season-fireworks") as unknown as
       | { _timer?: number; _clearTimer?: number }

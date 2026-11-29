@@ -389,6 +389,39 @@ describe("motion rules: style text (US4)", () => {
   });
 });
 
+describe("Christmas: Santa's sleigh", () => {
+  const christmas = { seasonal_theme: "christmas" };
+  const santa = (el: HTMLElement) =>
+    el.shadowRoot!.querySelector(".section-current .main > .vk-season__santa");
+
+  it("flies in the hero row, after the icon, so the text can sit above him", async () => {
+    vi.setSystemTime(at(2026, 12, 15, 23, 0));
+    const el = await mount(christmas, "skyline-weather-card", "clear-night");
+    const s = santa(el)!;
+    expect(s).not.toBeNull();
+    const main = el.shadowRoot!.querySelector(".section-current .main")!;
+    expect(main.classList.contains("main--santa")).toBe(true);
+    expect(s.previousElementSibling?.classList.contains("main-icon")).toBe(true);
+    // The seasonal layer itself holds no sleigh.
+    expect(layer(el)!.querySelector(".vk-season__santa")).toBeNull();
+  });
+
+  it("only on calm nights with effects on", async () => {
+    vi.setSystemTime(at(2026, 12, 15, 23, 0));
+    for (const state of ["rainy", "snowy", "fog"]) {
+      const el = await mount(christmas, "skyline-weather-card", state);
+      expect(santa(el), state).toBeNull();
+      el.remove();
+    }
+    const off = await mount({ ...christmas, seasonal_effects: false }, "skyline-weather-card", "clear-night");
+    expect(santa(off)).toBeNull();
+    off.remove();
+    vi.setSystemTime(at(2026, 12, 15, 12, 0));
+    const day = await mount(christmas, "skyline-weather-card", "sunny");
+    expect(santa(day)).toBeNull();
+  });
+});
+
 describe("New Year look (US3)", () => {
   const newYear = { seasonal_theme: "new_year" };
   const fw = (el: HTMLElement) =>

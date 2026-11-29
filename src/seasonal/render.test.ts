@@ -2,7 +2,7 @@
 import { render } from "lit";
 import { describe, expect, it } from "vitest";
 import { seasonalStyles } from "./styles";
-import { renderDecoratedMainIcon, renderSeasonalFront, renderSeasonalLayer } from "./render";
+import { renderDecoratedMainIcon, renderSanta, renderSeasonalLayer } from "./render";
 import { buildDecoration } from "./rules";
 import { html } from "lit";
 
@@ -87,30 +87,27 @@ describe("renderSeasonalLayer (New Year)", () => {
   });
 });
 
-describe("renderSeasonalFront (Santa)", () => {
-  const night = () =>
-    deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" });
-  const mountFront = (d: ReturnType<typeof deco>, offset?: number) => {
+describe("renderSanta", () => {
+  const mountSanta = (offset = 0) => {
     const host = document.createElement("div");
-    render(renderSeasonalFront(d, offset), host);
+    render(renderSanta(offset), host);
     return host;
   };
 
-  it("renders Santa only when the decoration says so", () => {
-    const on = mountFront(night());
-    expect(on.querySelector(".vk-season-front")!.getAttribute("aria-hidden")).toBe("true");
+  it("renders every layer, click-through", () => {
+    const host = mountSanta();
     for (const part of ["reindeer", "sleigh", "santa-trail", "santa-path", "santa-depth"]) {
-      expect(on.querySelector(`.vk-season__${part}`), part).not.toBeNull();
+      expect(host.querySelector(`.vk-season__${part}`), part).not.toBeNull();
     }
-    expect(mountFront(deco()).querySelector(".vk-season-front")).toBeNull();
   });
 
-  it("is not part of the seasonal layer, so it can sit above the content", () => {
-    expect(mountLayer(night()).querySelector(".vk-season__santa")).toBeNull();
+  it("is not part of the seasonal layer (it lives in the hero row)", () => {
+    const d = deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" });
+    expect(mountLayer(d).querySelector(".vk-season__santa")).toBeNull();
   });
 
   it("starts at the card's own offset in the loop", () => {
-    expect(mountFront(night(), 42.5).querySelector(".vk-season__santa")!.getAttribute("style")).toContain("-42.50s");
+    expect(mountSanta(42.5).querySelector(".vk-season__santa")!.getAttribute("style")).toContain("-42.50s");
   });
 });
 
@@ -146,19 +143,20 @@ describe("seasonal styles", () => {
     expect(css).toContain("var(--fw-a");
     expect(css).not.toMatch(/vk-season-fw-pos/);
   });
-  it("keeps Santa within the top of the card, in pixels, whatever the card height", () => {
+  it("keeps Santa within the hero row: heights are percentages of it, not of the card", () => {
     const x = css.slice(css.indexOf("@keyframes vk-season-santa-x"), css.indexOf("@keyframes vk-season-santa-depth"));
     const tops = [...x.matchAll(/top:\s*([^;]+);/g)].map((m) => m[1]);
     expect(tops.length).toBeGreaterThan(0);
-    for (const t of tops) expect(t, t).toMatch(/^\d+px$/);
-    expect(css).toMatch(/\.vk-season__santa\s*\{[^}]*top:\s*\d+px/);
+    for (const t of tops) expect(t, t).toMatch(/^calc\(\d+% - \d+px\)$/);
+    expect(css).toMatch(/\.main--santa\s*\{[^}]*position:\s*relative/);
   });
-  it("paints Santa's overlay above the content and keeps it click-through", () => {
-    expect(css).toMatch(/\.vk-season-front\s*\{[^}]*pointer-events:\s*none/);
-    expect(css).toMatch(/\.vk-season-front\s*\{[^}]*z-index:\s*2/);
+  it("puts Santa between the icon and the text: text above him, click-through", () => {
+    expect(css).toMatch(/\.main--santa \.main-text\s*\{[^}]*z-index:\s*2/);
+    expect(css).toMatch(/\.vk-season__santa\s*\{[^}]*z-index:\s*1/);
+    expect(css).toMatch(/\.vk-season__santa\s*\{[^}]*pointer-events:\s*none/);
   });
   it("stops Santa and the fireworks under reduced motion", () => {
-    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.vk-season-front\s*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.vk-season__santa\s*\{[^}]*display:\s*none/);
   });
   it("uses theme colours, not fixed ones, for the lights", () => {
     expect(css).toContain("var(--primary-color");

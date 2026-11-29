@@ -426,26 +426,33 @@ export const seasonalStyles = css`
   /*
    * ---- Christmas: Santa's sleigh ----
    * Crosses the sky left to right in about 10 s, twice per 150 s loop at
-   * uneven gaps and at a different height each time. The heights are fixed
-   * pixels from the top, so on a tall card (with forecasts below) he still
-   * stays within the current-weather section. Several nested layers
+   * uneven gaps and at a different height each time. The heights are
+   * percentages of the hero row, so on a tall card (with forecasts below) he
+   * still stays within the current-weather section. Several nested layers
    * each carry one motion so they can use their own timing:
    *   .santa          flies across (eased, so it speeds up mid-sky), fades
    *   .santa-depth    far -> near -> far (smaller at the edges)
    *   .santa-path     gentle wave; the tilt follows the slope of the wave
    *   .reindeer       leaps; .sleigh swings behind it on the reins
    */
-  .vk-season-front {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    border-radius: var(--ha-card-border-radius, 12px);
-    pointer-events: none;
+  /*
+   * Santa lives in the hero row (.main): the text sits above him (z-index 2)
+   * and the weather icon below him, so he flies in front of the icon and
+   * behind the temperature. The row is the positioning box, so his heights
+   * are percentages of it and he cannot leave the current-weather section.
+   */
+  .main--santa {
+    position: relative;
+  }
+  .main--santa .main-text {
+    position: relative;
     z-index: 2;
   }
   .vk-season__santa {
     position: absolute;
-    top: 38px;
+    z-index: 1;
+    pointer-events: none;
+    top: calc(34% - 15px);
     left: -80px;
     width: 72px;
     height: 30px;
@@ -498,7 +505,7 @@ export const seasonalStyles = css`
     0%,
     4% {
       left: -80px;
-      top: 38px;
+      top: calc(34% - 15px);
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -509,13 +516,13 @@ export const seasonalStyles = css`
       opacity: 1;
     }
     10.5% {
-      left: 100%;
+      left: calc(100% + 40px);
       opacity: 0;
     }
     10.51%,
     62% {
       left: -80px;
-      top: 58px;
+      top: calc(58% - 15px);
       opacity: 0;
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
@@ -526,13 +533,13 @@ export const seasonalStyles = css`
       opacity: 1;
     }
     68.5% {
-      left: 100%;
+      left: calc(100% + 40px);
       opacity: 0;
     }
     68.51%,
     100% {
       left: -80px;
-      top: 38px;
+      top: calc(34% - 15px);
       opacity: 0;
     }
   }
@@ -615,7 +622,7 @@ export const seasonalStyles = css`
       opacity: 0.95;
     }
     .vk-season__fireworks,
-    .vk-season-front {
+    .vk-season__santa {
       display: none !important;
     }
   }
