@@ -24,7 +24,7 @@
   "author": "tempi-marathon",
   "license": "MIT",
   "dependencies": {
-    "chart.js": "^4.6.1",
+    "chart.js": "^4.6.2",
     "chartjs-plugin-datalabels": "^2.2.0",
     "lit": "^3.2.1"
   },
