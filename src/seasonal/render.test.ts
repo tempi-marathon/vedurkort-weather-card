@@ -84,7 +84,10 @@ describe("renderSeasonalLayer (New Year)", () => {
 describe("renderSeasonalLayer (Santa)", () => {
   it("renders Santa only when the decoration says so", () => {
     const on = mountLayer(deco({ scene: "clear-night", condition: "clear-night", iconName: "clear-night" }));
-    expect(on.querySelector(".vk-season__santa .vk-season__santa-sleigh")).not.toBeNull();
+    expect(on.querySelector(".vk-season__santa .vk-season__reindeer")).not.toBeNull();
+    for (const part of ["sleigh", "santa-trail", "santa-path", "santa-depth"]) {
+      expect(on.querySelector(`.vk-season__${part}`), part).not.toBeNull();
+    }
     expect(mountLayer(deco()).querySelector(".vk-season__santa")).toBeNull();
   });
 

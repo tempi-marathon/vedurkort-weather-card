@@ -29,17 +29,21 @@ export function renderSeasonalLayer(
   `;
 }
 
-/** Santa's sleigh crossing the sky; the loop is long, so it is an occasional treat. */
+/**
+ * Santa's sleigh crossing the sky. The loop is long, so it is an occasional
+ * treat; each layer carries one motion (see the styles).
+ */
 function renderSanta(offsetS: number): TemplateResult {
+  const delay = `animation-delay:-${offsetS.toFixed(2)}s`;
   return html`
-    <div
-      class="vk-season__santa"
-      style="animation-delay:-${offsetS.toFixed(2)}s"
-    >
-      <span
-        class="vk-season__santa-sleigh"
-        style="animation-delay:-${offsetS.toFixed(2)}s"
-      ></span>
+    <div class="vk-season__santa" style=${delay}>
+      <span class="vk-season__santa-depth" style=${delay}>
+        <span class="vk-season__santa-path">
+          <i class="vk-season__santa-trail"></i>
+          <i class="vk-season__reindeer"></i>
+          <i class="vk-season__sleigh"></i>
+        </span>
+      </span>
     </div>
   `;
 }

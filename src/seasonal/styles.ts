@@ -64,10 +64,13 @@ const reindeer = (shift: string): string =>
     "<path d='M51 16l-2 6M54 17l1 5M58 16l2 5M60 15l3 4' stroke-width='1.1' fill='none'/>" +
     "<path d='M64 5.5l-1-4m1 2.2l2-2M66 7l2-3' stroke-width='.8' fill='none'/>" +
     "<circle cx='66.2' cy='8.6' r='1' fill='#e02e2e' stroke='none'/></g>";
-const SANTA_IMAGE = svgImage(
-  reindeer("translate(-17 1.5)") +
-    reindeer("translate(0 0)") +
-    "<path d='M36 14.5H44M30 15H36' stroke='#e9b949' stroke-width='.8' fill='none'/>" +
+const REINDEER_IMAGE = svgImage(
+  reindeer("translate(-17 1.5)") + reindeer("translate(0 0)"),
+  72,
+  30,
+);
+const SLEIGH_IMAGE = svgImage(
+  "<path d='M36 14.5H44M30 15H36' stroke='#e9b949' stroke-width='.8' fill='none'/>" +
     "<path d='M4 8C4 12 6 14 9 14.5L10 22H31Q33 22 33 16V12H10Z' fill='#d9333f'/>" +
     "<path d='M3 25H30Q35 25 35 20' stroke='#e9b949' stroke-width='1.5' fill='none' stroke-linecap='round'/>" +
     "<path d='M13 22V25M27 22V25' stroke='#e9b949' stroke-width='1'/>" +
@@ -445,25 +448,63 @@ export const seasonalStyles = css`
   /*
    * ---- Christmas: Santa's sleigh ----
    * Crosses the sky left to right in about 10 s, twice per 150 s loop at
-   * uneven gaps, at a different height each time. The horizontal move and the
-   * gentle arc are on two elements so they can use different easing.
+   * uneven gaps and at a different height each time. Several nested layers
+   * each carry one motion so they can use their own timing:
+   *   .santa          flies across (eased, so it speeds up mid-sky), fades
+   *   .santa-depth    far -> near -> far (smaller at the edges)
+   *   .santa-path     gentle wave; the tilt follows the slope of the wave
+   *   .reindeer       leaps; .sleigh swings behind it on the reins
    */
   .vk-season__santa {
     position: absolute;
     top: 14%;
     left: -80px;
-    width: 64px;
-    height: 28px;
+    width: 72px;
+    height: 30px;
     opacity: 0;
     animation: vk-season-santa-x 150s linear infinite;
   }
-  .vk-season__santa-sleigh {
+  .vk-season__santa-depth,
+  .vk-season__santa-path,
+  .vk-season__reindeer,
+  .vk-season__sleigh,
+  .vk-season__santa-trail {
+    position: absolute;
+    inset: 0;
     display: block;
-    width: 100%;
-    height: 100%;
-    background: ${unsafeCSS(SANTA_IMAGE)} center / contain no-repeat;
+  }
+  .vk-season__santa-depth {
+    transform-origin: 50% 50%;
+    animation: vk-season-santa-depth 150s linear infinite;
+  }
+  .vk-season__santa-path {
     filter: drop-shadow(0 0 3px rgba(255, 236, 170, 0.75));
-    animation: vk-season-santa-arc 150s ease-in-out infinite;
+    animation: vk-season-santa-wave 5s ease-in-out infinite;
+  }
+  .vk-season__reindeer {
+    background: ${unsafeCSS(REINDEER_IMAGE)} center / contain no-repeat;
+    transform-origin: 80% 60%;
+    animation: vk-season-santa-leap 0.8s ease-in-out infinite;
+  }
+  .vk-season__sleigh {
+    background: ${unsafeCSS(SLEIGH_IMAGE)} center / contain no-repeat;
+    transform-origin: 60% 50%;
+    animation: vk-season-santa-swing 0.8s ease-in-out -0.25s infinite;
+  }
+  /* Two faint gold sparks left behind the sleigh. */
+  .vk-season__santa-trail {
+    inset: 10px auto 6px auto;
+    right: 100%;
+    left: auto;
+    width: 28px;
+    transform: translateX(8px);
+    background:
+      radial-gradient(circle, #fff3b0 0 .7px, transparent 1.2px) 20px 8px / 9px 9px,
+      radial-gradient(circle, #ffd45e 0 .6px, transparent 1.1px) 6px 3px / 10px 10px;
+    -webkit-mask-image: linear-gradient(to left, #000, transparent);
+    mask-image: linear-gradient(to left, #000, transparent);
+    opacity: 0.55;
+    animation: vk-season-santa-twinkle 0.9s ease-in-out infinite alternate;
   }
   @keyframes vk-season-santa-x {
     0%,
@@ -471,26 +512,34 @@ export const seasonalStyles = css`
       left: -80px;
       top: 14%;
       opacity: 0;
+      animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
-    4.01% {
+    5.5% {
+      opacity: 1;
+    }
+    9.5% {
       opacity: 1;
     }
     10.5% {
       left: 100%;
-      opacity: 1;
+      opacity: 0;
     }
     10.51%,
     62% {
       left: -80px;
       top: 32%;
       opacity: 0;
+      animation-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9);
     }
-    62.01% {
+    63.5% {
+      opacity: 1;
+    }
+    67.5% {
       opacity: 1;
     }
     68.5% {
       left: 100%;
-      opacity: 1;
+      opacity: 0;
     }
     68.51%,
     100% {
@@ -499,24 +548,66 @@ export const seasonalStyles = css`
       opacity: 0;
     }
   }
-  @keyframes vk-season-santa-arc {
+  @keyframes vk-season-santa-depth {
     0%,
     4% {
-      transform: translateY(6px) rotate(-6deg);
+      transform: scale(0.6);
     }
     7.25% {
-      transform: translateY(-6px) rotate(0deg);
+      transform: scale(1);
     }
     10.5%,
     62% {
-      transform: translateY(6px) rotate(6deg);
+      transform: scale(0.6);
     }
     65.25% {
-      transform: translateY(-6px) rotate(0deg);
+      transform: scale(1);
     }
     68.5%,
     100% {
-      transform: translateY(6px) rotate(6deg);
+      transform: scale(0.6);
+    }
+  }
+  /* Two waves per pass; nose up while climbing, nose down while diving. */
+  @keyframes vk-season-santa-wave {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-5deg);
+    }
+    25% {
+      transform: translateY(-5px) rotate(0deg);
+    }
+    50% {
+      transform: translateY(0) rotate(5deg);
+    }
+    75% {
+      transform: translateY(5px) rotate(0deg);
+    }
+  }
+  @keyframes vk-season-santa-leap {
+    0%,
+    100% {
+      transform: translateY(1px) rotate(2deg);
+    }
+    50% {
+      transform: translateY(-1.5px) rotate(-3deg);
+    }
+  }
+  @keyframes vk-season-santa-swing {
+    0%,
+    100% {
+      transform: rotate(-2.5deg);
+    }
+    50% {
+      transform: rotate(2.5deg);
+    }
+  }
+  @keyframes vk-season-santa-twinkle {
+    from {
+      opacity: 0.2;
+    }
+    to {
+      opacity: 0.6;
     }
   }
 
