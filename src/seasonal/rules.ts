@@ -119,12 +119,6 @@ export const LIT_HORN_X: Readonly<Partial<Record<MeteoconName, number>>> = {
   "moon-waning-crescent": 43.5,
 };
 
-/** Which side of the disc is lit (for the hat and for the sparkle). */
-export function litSide(iconName: MeteoconName): "left" | "right" {
-  const x = LIT_HORN_X[iconName];
-  return x !== undefined && x < MOON.cx ? "left" : "right";
-}
-
 /**
  * Transform that puts the hat's base centre on `(x, y)` (icon units), tilted
  * `rotateDeg` and scaled by `scale`.
@@ -240,9 +234,11 @@ export type HatMotion =
   | { kind: "bob" }
   | null;
 
-export type IconDecoration =
-  | { kind: "beanie"; transform: BeanieTransform; motion: HatMotion }
-  | { kind: "sparkle"; side: "left" | "right" };
+export type IconDecoration = {
+  kind: "beanie";
+  transform: BeanieTransform;
+  motion: HatMotion;
+};
 
 /**
  * What to put on the main current-conditions icon for `themeId`, or null.
@@ -254,13 +250,10 @@ export function iconDecorationFor(
 ): IconDecoration | null {
   const rule = getTheme(themeId).iconRule;
   if (!rule || !rule.icons.includes(iconName)) return null;
-  if (rule.touch === "beanie") {
-    const transform = beanieTransform(iconName);
-    return transform
-      ? { kind: "beanie", transform, motion: hatMotionFor(iconName) }
-      : null;
-  }
-  return { kind: "sparkle", side: litSide(iconName) };
+  const transform = beanieTransform(iconName);
+  return transform
+    ? { kind: "beanie", transform, motion: hatMotionFor(iconName) }
+    : null;
 }
 
 function hatMotionFor(iconName: MeteoconName): HatMotion {

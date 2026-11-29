@@ -51,7 +51,7 @@ export interface CurrentWeatherContext {
   config: VedurkortCardConfig;
   snap: WeatherSnapshot;
   iconName: MeteoconName;
-  /** Seasonal touch for the main icon (beanie, sparkle), when one applies. */
+  /** Seasonal touch for the main icon (beanie), when one applies. */
   seasonalIcon?: IconDecoration | null;
   language: string | undefined;
   alerts: WeatherAlert[];

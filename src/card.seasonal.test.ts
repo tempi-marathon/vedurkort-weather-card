@@ -509,44 +509,50 @@ describe("New Year look (US3)", () => {
     }
   });
 
-  it("one burst of at most 16 particles", async () => {
+  it("fires a random show of 3 to 5 bursts, each with at most 16 trails", async () => {
     vi.setSystemTime(at(2026, 12, 29, 23, 0));
+    const { fireworkTiming } = await import("./seasonal/fireworks");
+    fireworkTiming.firstMs = [5_000, 5_000];
     const el = await mount(newYear, "skyline-weather-card", "clear-night");
-    const sparks = el.shadowRoot!.querySelectorAll(".vk-season__spark");
-    expect(sparks.length).toBeGreaterThan(0);
-    expect(sparks.length).toBeLessThanOrEqual(16);
     expect(el.shadowRoot!.querySelectorAll(".vk-season__fireworks").length).toBe(1);
+    // Nothing yet; the first show comes after the first wait (fixed here).
+    expect(el.shadowRoot!.querySelectorAll(".vk-season__fw").length).toBe(0);
+    vi.advanceTimersByTime(5_001);
+    const bursts = el.shadowRoot!.querySelectorAll(".vk-season__fw");
+    expect(bursts.length).toBeGreaterThanOrEqual(3);
+    expect(bursts.length).toBeLessThanOrEqual(5);
+    for (const b of bursts) {
+      expect(b.querySelectorAll(".vk-season__spark").length).toBeLessThanOrEqual(16);
+    }
+    // The show clears itself.
+    vi.advanceTimersByTime(3_000);
+    expect(el.shadowRoot!.querySelectorAll(".vk-season__fw").length).toBe(0);
+    fireworkTiming.firstMs = [3_000, 12_000];
   });
 
-  it("gives each card its own start offset in the firework loop", async () => {
-    vi.setSystemTime(at(2026, 12, 29, 23, 0));
-    const a = await mount(newYear, "skyline-weather-card", "clear-night");
-    const b = await mount(newYear, "skyline-weather-card", "clear-night");
-    const delay = (el: HTMLElement) =>
-      (fw(el) as HTMLElement).style.animationDelay;
-    expect(delay(a)).toMatch(/^-\d/);
-    expect(delay(a)).not.toBe(delay(b));
-  });
-
-  it("keeps the offset stable across re-renders", async () => {
+  it("stops firing when the theme or the weather no longer allows it", async () => {
     vi.setSystemTime(at(2026, 12, 29, 23, 0));
     const el = await mount(newYear, "skyline-weather-card", "clear-night");
-    const before = (fw(el) as HTMLElement).style.animationDelay;
-    el.setConfig({ entity: "weather.home", ...newYear, layout: "compact" });
+    el.hass = makeHass("rainy");
     await el.updateComplete;
-    expect((fw(el) as HTMLElement).style.animationDelay).toBe(before);
+    vi.advanceTimersByTime(60_000);
+    expect(el.shadowRoot!.querySelector(".vk-season__fw")).toBeNull();
   });
 
-  it("puts the sparkle on the moon icon only, with no beanie and no confetti", async () => {
+  it("does not fire while the card is paused (off-screen, hidden tab)", async () => {
     vi.setSystemTime(at(2026, 12, 29, 23, 0));
-    const night = await mount(newYear, "skyline-weather-card", "clear-night");
-    expect(night.shadowRoot!.querySelector(".main-icon-wrap > .season-sparkle")).not.toBeNull();
-    expect(night.shadowRoot!.querySelector(".season-hat")).toBeNull();
-    expect(layer(night)!.innerHTML).not.toMatch(/confetti/i);
-    night.remove();
-    for (const state of ["sunny", "rainy"]) {
+    const el = await mount(newYear, "skyline-weather-card", "clear-night");
+    el.setAttribute("data-effects-paused", "");
+    vi.advanceTimersByTime(12_001);
+    expect(el.shadowRoot!.querySelector(".vk-season__fw")).toBeNull();
+  });
+
+  it("puts nothing on the main icon", async () => {
+    vi.setSystemTime(at(2026, 12, 29, 23, 0));
+    for (const state of ["clear-night", "sunny", "rainy"]) {
       const el = await mount(newYear, "skyline-weather-card", state);
-      expect(el.shadowRoot!.querySelector(".season-sparkle"), state).toBeNull();
+      expect(el.shadowRoot!.querySelector(".season-hat"), state).toBeNull();
+      expect(el.shadowRoot!.querySelector(".main-icon-wrap"), state).toBeNull();
       el.remove();
     }
   });
@@ -564,7 +570,6 @@ describe("New Year look (US3)", () => {
     const css = seasonalStyles.cssText;
     const block = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(block).toContain(".vk-season__fireworks");
-    expect(block).toContain(".season-sparkle");
   });
 });
 

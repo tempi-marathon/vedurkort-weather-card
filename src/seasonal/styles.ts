@@ -26,48 +26,6 @@ const bulbMask = (k: number): string => {
 };
 
 
-/** Burst start points (% of the 120 s loop) and where each one goes off. */
-export const FIREWORK_BURSTS: ReadonlyArray<{ at: number; left: number; top: number }> =
-  [
-    { at: 2, left: 52, top: 40 },
-    { at: 14, left: 82, top: 36 },
-    { at: 33, left: 64, top: 62 },
-    { at: 47, left: 92, top: 56 },
-    { at: 66, left: 40, top: 38 },
-    { at: 83, left: 74, top: 50 },
-  ];
-
-/** A burst lasts this many % of the loop (1.4% of 120 s is about 1.7 s). */
-export const FIREWORK_LEN = 1.4;
-const pct = (n: number): string => `${n.toFixed(2)}%`;
-
-/**
- * Keyframes for the burst position and for every spark, from the table.
- * The position jumps half a percent before a burst starts and stays put until
- * the next one, so a burst can never be moved while it is still showing. Each
- * burst has its own explicit start (zero distance) and end, so the trails
- * only move while it plays.
- */
-const FIREWORK_CSS = (() => {
-  const pos = FIREWORK_BURSTS.map(
-    (b) => `${pct(b.at - 0.5)}{left:${b.left}%;top:${b.top}%}`,
-  ).join("");
-  const rest = "opacity:0;transform:rotate(var(--rot)) translateY(0)";
-  const burst = FIREWORK_BURSTS.map(
-    (b) =>
-      `${pct(b.at)}{${rest};animation-timing-function:cubic-bezier(.1,.7,.3,1)}` +
-      `${pct(b.at + 0.15)}{opacity:1}` +
-      `${pct(b.at + FIREWORK_LEN * 0.55)}{opacity:1}` +
-      `${pct(b.at + FIREWORK_LEN)}{opacity:0;transform:rotate(var(--rot)) translateY(-34px)}` +
-      `${pct(b.at + FIREWORK_LEN + 0.05)}{${rest}}`,
-  ).join("");
-  return (
-    `@keyframes vk-season-fw-pos{${pos}}` +
-    `@keyframes vk-season-fw-burst{0%{${rest}}${burst}100%{${rest}}}`
-  );
-})();
-
-/** Santa, his sleigh and two reindeer, facing right. */
 const reindeer = (shift: string): string =>
   `<g transform='${shift}' fill='#b98450' stroke='#b98450'>` +
     "<ellipse cx='55' cy='14' rx='6' ry='3.3' stroke='none'/>" +
@@ -415,46 +373,52 @@ export const seasonalStyles = css`
   }
 
   /*
-   * ---- New Year: occasional fireworks ----
-   * One burst of 14 soft trails, moved between six positions on a 120 s loop,
-   * at uneven gaps (about 12 to 22 seconds), each lasting under 2 seconds, so only one is ever visible.
-   * Positions sit in the middle and right of the card, away from the main
-   * text on the left. Each card starts at a random offset so several cards
-   * do not fire in sync.
+   * ---- New Year: random fireworks ----
+   * The <vk-season-fireworks> element adds a few bursts at random times, each
+   * with its own position, size and colours (custom properties on the burst).
+   * Each trail flies out once and fades.
    */
   .vk-season__fireworks {
     position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .vk-season__fw {
+    position: absolute;
     width: 0;
     height: 0;
-    left: 52%;
-    top: 26%;
-    animation: vk-season-fw-pos 120s step-end infinite;
   }
-  ${unsafeCSS(FIREWORK_CSS)}
   .vk-season__spark {
     position: absolute;
     left: -1px;
     top: -3px;
     width: 2px;
-    height: 8px;
+    height: max(5px, calc(var(--fw-r, 30px) * 0.22));
     border-radius: 2px;
     opacity: 0;
-    background: linear-gradient(
-      to bottom,
-      var(--vk-spark, var(--vk-gold, #d9a920)),
-      transparent
-    );
+    background: linear-gradient(to bottom, var(--fw-a, #ffd45e), transparent);
     transform: rotate(var(--rot)) translateY(0);
-    animation: vk-season-fw-burst 120s linear infinite;
+    animation: vk-season-fw-burst var(--fw-dur, 1.7s)
+      cubic-bezier(0.1, 0.7, 0.3, 1) var(--fw-delay, 0ms) both;
   }
-  .vk-season__spark:nth-child(3n + 1) {
-    --vk-spark: #f4de85;
+  .vk-season__spark:nth-child(even) {
+    background: linear-gradient(to bottom, var(--fw-b, #fff3b0), transparent);
   }
-  .vk-season__spark:nth-child(3n + 2) {
-    --vk-spark: var(--primary-color, #03a9f4);
-  }
-  .vk-season__spark:nth-child(3n) {
-    --vk-spark: var(--accent-color, #ff9800);
+  @keyframes vk-season-fw-burst {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--rot)) translateY(0);
+    }
+    8% {
+      opacity: 1;
+    }
+    55% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(var(--rot)) translateY(calc(var(--fw-r, 30px) * -1));
+    }
   }
 
   /*
@@ -631,13 +595,6 @@ export const seasonalStyles = css`
     }
   }
 
-  /* ---- Main-icon decorations ---- */
-  .main-icon-wrap {
-    position: relative;
-    display: flex;
-    flex-shrink: 0;
-  }
-
   /*
    * Reduced motion: decorations stay as still images. The lights stay lit and
    * stop blinking; effects and twinkles do not run. The seasonal layer is
@@ -647,10 +604,7 @@ export const seasonalStyles = css`
   @media (prefers-reduced-motion: reduce) {
     .vk-season *,
     .vk-season *::before,
-    .vk-season *::after,
-    .season-sparkle,
-    .season-sparkle::before,
-    .season-sparkle::after {
+    .vk-season *::after {
       animation: none !important;
     }
     .vk-season__bulbs {
@@ -659,45 +613,6 @@ export const seasonalStyles = css`
     .vk-season__fireworks,
     .vk-season-front {
       display: none !important;
-    }
-  }
-
-  /* New Year: a small four-point twinkle at the corner of the moon icon. */
-  .season-sparkle {
-    position: absolute;
-    top: 6%;
-    right: 4%;
-    left: auto;
-    width: 22%;
-    aspect-ratio: 1;
-    pointer-events: none;
-    background: linear-gradient(135deg, #fff6c9, #f0c940);
-    clip-path: polygon(
-      50% 0%,
-      61% 39%,
-      100% 50%,
-      61% 61%,
-      50% 100%,
-      39% 61%,
-      0% 50%,
-      39% 39%
-    );
-    animation: vk-season-sparkle 2.6s ease-in-out infinite;
-  }
-  /* On the lit side of the moon. */
-  .season-sparkle--left {
-    left: 4%;
-    right: auto;
-  }
-  @keyframes vk-season-sparkle {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1) rotate(0deg);
-    }
-    50% {
-      opacity: 0.6;
-      transform: scale(0.8) rotate(12deg);
     }
   }
 `;

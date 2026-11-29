@@ -82,7 +82,7 @@ seasonal_effects: true
 | `off` | Nothing (default). |
 | `auto` | Follows the calendar using the **local date of the device showing the card**: Christmas from 1 December to 26 December, New Year from 27 December to 2 January (both end dates included), nothing otherwise. `auto` means "every theme the card knows about": later releases may add themes and date windows, and `auto` will then include them. Choose a fixed theme or `off` if you do not want that. |
 | `christmas` | A traditional string of coloured bulbs along the top edge (red, amber, green and blue, taken from your theme colours), glowing and twinkling slowly. A small snow drift settles along the bottom edge **only while it is snowing**. A red-and-white beanie sits on the main sun (clear day), moon (clear night; placed on the lit side) and on the front cloud of the partly cloudy, cloudy, rain and snow icons, moving with the icon. With `seasonal_effects: true`, Santa's sleigh occasionally flies across the sky on calm nights. |
-| `new_year` | A thin gold line along the top edge with a few small hanging stars, and four gold, black and silver number-shaped balloons in the centre spelling the coming year (for example 2027), plus a small sparkle on the main moon icon. With `seasonal_effects: true`, an occasional firework (every 12 to 22 seconds or so). |
+| `new_year` | A thin gold line along the top edge with a few small hanging stars, and four gold, black and silver number-shaped balloons in the centre spelling the coming year (for example 2027). With `seasonal_effects: true`, an occasional volley of fireworks every 12 to 22 seconds or so: three to five bursts at once, each with its own random size, colour and position. |
 
 A forced theme (`christmas` or `new_year`) applies on any date.
 

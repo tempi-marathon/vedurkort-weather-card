@@ -15,7 +15,7 @@ export type EdgeExtraKind = "drift";
 /** Motion effect. */
 export type EffectKind = "fireworks" | "santa";
 /** Touch added to the main current-conditions icon. */
-export type IconTouch = "beanie" | "sparkle";
+export type IconTouch = "beanie";
 /** Named weather gates, implemented in `rules.ts`. */
 export type GateId = "snow" | "calmNight";
 
@@ -89,7 +89,6 @@ export const SEASONAL_THEMES: readonly SeasonalTheme[] = [
     id: "new_year",
     window: { start: { month: 12, day: 27 }, end: { month: 1, day: 2 } },
     edge: "gold-line",
-    iconRule: { touch: "sparkle", icons: MOON_ICONS },
     effects: { kind: "fireworks", gate: "calmNight" },
   },
 ];

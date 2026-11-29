@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from "lit";
 import type { MeteoconName } from "../icons/allowlist";
 import { composeIconWithHat } from "./compose";
+import "./fireworks";
 import {
   newYearBalloonYear,
   type IconDecoration,
@@ -13,16 +14,14 @@ import {
  */
 export function renderSeasonalLayer(
   deco: SeasonalDecoration,
-  options: { fireworksOffsetS?: number; now?: Date } = {},
+  options: { now?: Date } = {},
 ): TemplateResult {
   return html`
     <div class="vk-season vk-season--${deco.theme}" aria-hidden="true">
       ${renderEdge(deco, options.now ?? new Date())}
       ${deco.drift ? renderDrift() : nothing}
       ${
-        deco.fireworks
-          ? renderFireworks(options.fireworksOffsetS ?? 0)
-          : nothing
+        deco.fireworks ? renderFireworks() : nothing
       }
     </div>
   `;
@@ -82,27 +81,11 @@ export const BALLOON_COLORS = ["gold", "black", "silver", "gold"] as const;
 /** Length (px) of the string tying each balloon to the line, staggered. */
 const BALLOON_STRINGS = [4, 7, 5, 8];
 
-/** Particles in the single firework burst (cap: 16). */
-export const FIREWORK_PARTICLES = 14;
-
-function renderFireworks(offsetS: number): TemplateResult {
-  const particles = Array.from({ length: FIREWORK_PARTICLES }, (_, i) => i);
-  return html`
-    <div
-      class="vk-season__fireworks"
-      style="animation-delay:-${offsetS.toFixed(2)}s"
-    >
-      ${particles.map(
-        (i) =>
-          html`<i
-            class="vk-season__spark"
-            style="--rot:${(360 / FIREWORK_PARTICLES) * i}deg;animation-delay:-${offsetS.toFixed(
-              2,
-            )}s"
-          ></i>`,
-      )}
-    </div>
-  `;
+/** Random volleys of bursts; the element schedules and builds them itself. */
+function renderFireworks(): TemplateResult {
+  return html`<vk-season-fireworks
+    class="vk-season__fireworks"
+  ></vk-season-fireworks>`;
 }
 
 function renderEdge(
@@ -166,31 +149,19 @@ function renderDrift(): TemplateResult {
 }
 
 /**
- * The main icon with its seasonal touch. A beanie is composed into the icon's
- * own SVG (so it moves on the icon's clock); a sparkle is an overlay in a
- * wrapper. Only called when a decoration applies.
+ * The main icon with its beanie. The hat is composed into the icon's own SVG,
+ * so it moves on the icon's clock. Only called when a decoration applies.
  */
 export function renderDecoratedMainIcon(
   iconName: MeteoconName,
   decoration: IconDecoration,
   icon: (name: MeteoconName) => string,
 ): TemplateResult {
-  if (decoration.kind === "beanie") {
-    const svg = composeIconWithHat(
-      icon(iconName),
-      icon("beanie"),
-      decoration.transform,
-      decoration.motion,
-    );
-    return html`<div class="main-icon" .innerHTML=${svg}></div>`;
-  }
-  return html`
-    <div class="main-icon-wrap">
-      <div class="main-icon" .innerHTML=${icon(iconName)}></div>
-      <span
-        class="season-sparkle season-sparkle--${decoration.side}"
-        aria-hidden="true"
-      ></span>
-    </div>
-  `;
+  const svg = composeIconWithHat(
+    icon(iconName),
+    icon("beanie"),
+    decoration.transform,
+    decoration.motion,
+  );
+  return html`<div class="main-icon" .innerHTML=${svg}></div>`;
 }

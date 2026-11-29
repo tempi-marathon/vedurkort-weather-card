@@ -125,11 +125,9 @@ export class VedurkortWeatherCard extends LitElement {
   /** Hourly re-render so the clear-night moon icon follows the lunar phase. */
   private _moonIconTimer: ReturnType<typeof setInterval> | undefined;
   /**
-   * Random start point (seconds) in the 120 s firework loop, fixed per card so
-   * several cards do not fire in sync and re-renders do not restart the loop.
+   * Random start point (seconds) in Santa's 150 s loop, fixed per card so
+   * several cards do not fly in sync and re-renders do not restart the loop.
    */
-  private _fireworksOffsetS = Math.random() * 120;
-  /** Same for Santa's 150 s loop. */
   private _santaOffsetS = Math.random() * 150;
   /** One-shot timer to the next local midnight while the theme is `auto`. */
   private _seasonTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1600,7 +1598,6 @@ export class VedurkortWeatherCard extends LitElement {
         )}
         ${seasonalDecoration
           ? renderSeasonalLayer(seasonalDecoration, {
-              fireworksOffsetS: this._fireworksOffsetS,
             })
           : nothing}
         <div class="content">

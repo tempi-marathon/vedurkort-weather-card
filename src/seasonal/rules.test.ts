@@ -162,18 +162,10 @@ describe("beanie table (Christmas)", () => {
   });
 });
 
-describe("sparkle (New Year)", () => {
-  it("applies to the clear-night family and not to the sun", () => {
-    for (const icon of MOON_ICONS) {
-      expect(iconDecorationFor("new_year", icon)?.kind, icon).toBe("sparkle");
-    }
-    expect(iconDecorationFor("new_year", "clear-day")).toBeNull();
-    expect(iconDecorationFor("new_year", "rain")).toBeNull();
-  });
-
-  it("is not used under Christmas", () => {
-    for (const icon of MOON_ICONS) {
-      expect(iconDecorationFor("christmas", icon)?.kind).not.toBe("sparkle");
+describe("New Year icon", () => {
+  it("puts nothing on the main icon", () => {
+    for (const icon of [...MOON_ICONS, "clear-day", ...CLOUD_ICONS] as MeteoconName[]) {
+      expect(iconDecorationFor("new_year", icon), icon).toBeNull();
     }
   });
 });
@@ -370,20 +362,5 @@ describe("beanie placement from the moon geometry", () => {
     expect(x("moon-last-quarter")).toBeGreaterThan(x("moon-waning-crescent"));
     expect(x("moon-waxing-gibbous")).toBeLessThan(x("moon-first-quarter"));
     expect(x("moon-first-quarter")).toBeLessThan(x("moon-waxing-crescent"));
-  });
-
-  it("lit side: waxing right, waning and generic clear-night left", async () => {
-    const { litSide } = await import("./rules");
-    expect(litSide("moon-waxing-crescent")).toBe("right");
-    expect(litSide("moon-waning-gibbous")).toBe("left");
-    expect(litSide("clear-night")).toBe("left");
-    expect(iconDecorationFor("new_year", "clear-night")).toEqual({
-      kind: "sparkle",
-      side: "left",
-    });
-    expect(iconDecorationFor("new_year", "moon-first-quarter")).toEqual({
-      kind: "sparkle",
-      side: "right",
-    });
   });
 });

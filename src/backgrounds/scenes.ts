@@ -532,10 +532,7 @@ export const backgroundStyles = css`
   :host([data-effects-paused]) .vk-season *,
   :host([data-effects-paused]) .vk-season-front *,
   :host([data-effects-paused]) .vk-season *::before,
-  :host([data-effects-paused]) .vk-season *::after,
-  :host([data-effects-paused]) .season-sparkle,
-  :host([data-effects-paused]) .season-sparkle::before,
-  :host([data-effects-paused]) .season-sparkle::after {
+  :host([data-effects-paused]) .vk-season *::after {
     animation-play-state: paused !important;
   }
   /* Static mode: full scene frozen (still of the animation). */

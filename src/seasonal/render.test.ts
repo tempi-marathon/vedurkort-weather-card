@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render } from "lit";
 import { describe, expect, it } from "vitest";
-import { FIREWORK_BURSTS, FIREWORK_LEN, seasonalStyles } from "./styles";
+import { seasonalStyles } from "./styles";
 import { renderDecoratedMainIcon, renderSeasonalFront, renderSeasonalLayer } from "./render";
 import { buildDecoration } from "./rules";
 import { html } from "lit";
@@ -47,6 +47,12 @@ describe("renderSeasonalLayer (Christmas)", () => {
 });
 
 describe("renderSeasonalLayer (New Year)", () => {
+  it("renders the fireworks element only on a calm night", () => {
+    const calm = mountLayer(deco({ theme: "new_year", scene: "clear-night", condition: "clear-night" }));
+    expect(calm.querySelector("vk-season-fireworks.vk-season__fireworks")).not.toBeNull();
+    expect(mountLayer(deco({ theme: "new_year" })).querySelector("vk-season-fireworks")).toBeNull();
+  });
+
   const nyDeco = () => deco({ theme: "new_year" });
   const mountAt = (now: Date) => {
     const host = document.createElement("div");
@@ -121,14 +127,6 @@ describe("renderDecoratedMainIcon", () => {
     expect(host.querySelector(".main-icon > svg .season-hat")).not.toBeNull();
     expect(host.querySelector(".main-icon-wrap")).toBeNull();
   });
-
-  it("wraps the icon for the sparkle", () => {
-    const d = deco({ theme: "new_year", iconName: "clear-night" });
-    const host = document.createElement("div");
-    render(renderDecoratedMainIcon("clear-night", d.icon!, icon), host);
-    expect(host.querySelector(".main-icon-wrap > .main-icon")).not.toBeNull();
-    expect(host.querySelector(".main-icon-wrap > .season-sparkle")).not.toBeNull();
-  });
 });
 
 describe("seasonal styles", () => {
@@ -142,30 +140,11 @@ describe("seasonal styles", () => {
       /@container \(max-width: 260px\)[\s\S]*\.vk-season__star--inner\s*\{[^}]*display:\s*none/,
     );
   });
-  it("generates a position and burst keyframe for every firework", () => {
-    expect(css).toContain("@keyframes vk-season-fw-pos");
-    expect(css).toContain("@keyframes vk-season-fw-burst");
-    expect(css).toContain("@keyframes vk-season-santa-x");
-  });
-  it("never moves a firework while it is showing, and keeps its trails still between bursts", () => {
-    const keyframes = (name: string) =>
-      css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?)\\}\\s*(?=@keyframes|\\.|\\}|$)`))?.[0] ?? "";
-    const pos = keyframes("vk-season-fw-pos");
-    const burst = keyframes("vk-season-fw-burst");
-    expect(pos).not.toBe("");
-    expect(burst).not.toBe("");
-    // Position jumps strictly between the end of one burst and the start of the next.
-    FIREWORK_BURSTS.forEach((b, i) => {
-      const jump = b.at - 0.5;
-      const prevEnd = i === 0 ? 0 : FIREWORK_BURSTS[i - 1].at + FIREWORK_LEN + 0.05;
-      expect(jump).toBeGreaterThan(prevEnd);
-      expect(pos).toContain(`${jump.toFixed(2)}%{left:${b.left}%;top:${b.top}%}`);
-      // Every burst starts from zero distance, so nothing creeps between bursts.
-      expect(burst).toContain(`${b.at.toFixed(2)}%{opacity:0;transform:rotate(var(--rot)) translateY(0)`);
-    });
-    // Percentages only ever go up.
-    const marks = [...burst.matchAll(/(\d+\.\d+|\d+)%\{/g)].map((m) => Number(m[1]));
-    expect(marks).toEqual([...marks].sort((a, b) => a - b));
+  it("plays each firework trail once, driven by per-burst properties", () => {
+    expect(css).toMatch(/\.vk-season__spark\s*\{[^}]*animation:\s*vk-season-fw-burst/);
+    expect(css).toContain("var(--fw-r");
+    expect(css).toContain("var(--fw-a");
+    expect(css).not.toMatch(/vk-season-fw-pos/);
   });
   it("paints Santa's overlay above the content and keeps it click-through", () => {
     expect(css).toMatch(/\.vk-season-front\s*\{[^}]*pointer-events:\s*none/);
