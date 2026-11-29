@@ -80,7 +80,7 @@ export function buildShow(rng: Rng = Math.random): FireworkBurst[] {
     // Middle and right of the card, away from the text on the left; try a few
     // times to stay clear of the bursts already placed.
     for (let attempt = 0; attempt < 8; attempt++) {
-      x = between(rng, [34, 96]);
+      x = between(rng, [40, 96]);
       y = between(rng, [minY, Math.max(minY, maxY)]);
       if (bursts.every((b) => Math.abs(b.x - x) > 14 || Math.abs(b.y - y) > 30))
         break;

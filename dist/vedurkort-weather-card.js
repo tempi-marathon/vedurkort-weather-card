@@ -6995,7 +6995,7 @@ function j6(e = Math.random) {
   for (let a = 0; a < t; a++) {
     const r = Math.round(p1(e, G6)), n = fr[Math.floor(e() * fr.length)], s = r + 12, l = e() < F6 ? I6 : E6;
     let o = 0, d = 0;
-    for (let _ = 0; _ < 8 && (o = p1(e, [34, 96]), d = p1(e, [s, Math.max(s, l)]), !i.every((c) => Math.abs(c.x - o) > 14 || Math.abs(c.y - d) > 30)); _++)
+    for (let _ = 0; _ < 8 && (o = p1(e, [40, 96]), d = p1(e, [s, Math.max(s, l)]), !i.every((c) => Math.abs(c.x - o) > 14 || Math.abs(c.y - d) > 30)); _++)
       ;
     i.push({
       x: Math.round(o * 10) / 10,

@@ -16,6 +16,12 @@ Home Assistant Lovelace weather card with **[Meteocons](https://meteocons.com/)*
 | --- | --- | --- | --- | --- |
 | ![Forecast tabs, Daily tab on a sunny day](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-tabs-daily.png) | ![Forecast tabs, Hourly tab at night with the moon phase](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-tabs-hourly.png) | ![Line icon style with the daily forecast](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-line-icons.png) | ![Pressure detail sheet with low, normal and high scale](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-pressure.png) | ![Fog scene with the Daily tab](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-fog.png) |
 
+Optional [seasonal theme](docs/02-configuration.md#seasonal-theme) (Christmas and New Year):
+
+| Christmas, day | Christmas, night with Santa | Christmas, snow | New Year, fireworks |
+| --- | --- | --- | --- |
+| ![Christmas lights and a beanie on the sun](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-day.png) | ![Christmas lights, a beanie on the moon and Santa's sleigh](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-night.png) | ![Christmas lights, snow drift and a beanie on the snow cloud](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-snow.png) | ![New Year gold line, balloons and fireworks](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-new-year.png) |
+
 ## Features
 
 - Compose sections independently: current weather, daily forecast, hourly forecast (any combination)

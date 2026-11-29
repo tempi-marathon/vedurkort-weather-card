@@ -33,6 +33,10 @@ class HaCard extends HTMLElement {
 }
 customElements.define("ha-card", HaCard);
 
+// Browsers report a background or embedded tab as hidden, and the card then
+// pauses its effects. The preview always wants them running.
+Object.defineProperty(document, "visibilityState", { get: () => "visible" });
+Object.defineProperty(document, "hidden", { get: () => false });
 await import("../src/main");
 const { fireworkTiming } = await import("../src/seasonal/fireworks");
 
@@ -100,5 +104,25 @@ card.setConfig({
 if (q.get("soon") === "1") {
   fireworkTiming.firstMs = [1000, 2000];
   Object.assign(card, { _santaOffsetS: 3 });
+}
+// ?freeze=1 shows a still of Santa mid-flight and a firework volley mid-burst
+// (for screenshots): it starts them right away and pauses all motion shortly after.
+if (q.get("freeze") === "1") {
+  fireworkTiming.firstMs = [1000, 1000];
+  fireworkTiming.gapMs = [700, 700];
+  Object.assign(card, { _santaOffsetS: 9.5 });
+  setTimeout(() => {
+    const style = document.createElement("style");
+    style.textContent = "*,*::before,*::after{animation-play-state:paused!important}";
+    card.shadowRoot!.append(style);
+    // Pausing CSS does not stop the element's own timers, which clear the bursts.
+    const fw = card.shadowRoot!.querySelector("vk-season-fireworks") as unknown as
+      | { _timer?: number; _clearTimer?: number }
+      | null;
+    if (fw) {
+      clearTimeout(fw._timer);
+      clearTimeout(fw._clearTimer);
+    }
+  }, 2300);
 }
 document.getElementById("host")!.append(card);

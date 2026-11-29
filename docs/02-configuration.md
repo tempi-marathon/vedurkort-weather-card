@@ -86,6 +86,10 @@ seasonal_effects: true
 
 A forced theme (`christmas` or `new_year`) applies on any date.
 
+| Christmas, day | Christmas, night with Santa | Christmas, snow | New Year, fireworks |
+| --- | --- | --- | --- |
+| ![Christmas lights and a beanie on the sun](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-day.png) | ![Christmas lights, a beanie on the moon and Santa's sleigh](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-night.png) | ![Christmas lights, snow drift and a beanie on the snow cloud](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-christmas-snow.png) | ![New Year gold line, balloons and fireworks](https://raw.githubusercontent.com/tempi-marathon/vedurkort-weather-card/main/images/vedurkort-new-year.png) |
+
 **Fireworks and Santa's sleigh** only run on calm nights: a clear, partly cloudy or cloudy condition **and** night. They never run in rain, snow, fog, thunderstorms, wind, hail, for unrecognised conditions, or during the day. They pause when the card is off-screen or the tab is hidden.
 
 **Motion and accessibility.** The decorations sit above the weather scene and below the text, ignore taps and are hidden from screen readers. They work even when `background` is `off` and `animated_icons` is `false`. When the system asks for reduced motion, the decorations stay as still images: the lights stop blinking and there are no fireworks, sleigh or twinkles.

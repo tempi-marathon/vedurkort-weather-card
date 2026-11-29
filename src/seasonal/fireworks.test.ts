@@ -22,7 +22,7 @@ describe("buildShow", () => {
   it("keeps every value in range, whatever the random numbers", () => {
     for (let n = 0; n < 300; n++) {
       for (const b of buildShow()) {
-        expect(b.x).toBeGreaterThanOrEqual(34);
+        expect(b.x).toBeGreaterThanOrEqual(40);
         expect(b.x).toBeLessThanOrEqual(96);
         expect(b.y).toBeGreaterThanOrEqual(b.radius + 12);
         expect(b.y).toBeLessThanOrEqual(150);
