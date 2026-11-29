@@ -20,6 +20,10 @@ CI runs `npm run build` and fails if `dist/vedurkort-weather-card.js` does not m
 
 Docs-only or workflow-only changes that do not touch `src/` do not require a `dist/` update.
 
+## Preview without Home Assistant
+
+`npm run preview` starts a local page that renders the real card with fake data (dev-only, not part of the bundle). It shows every moon phase at once and lets you change the seasonal theme, weather, light or dark appearance, card width and date. Handy for checking seasonal decorations.
+
 ## Naming
 
 The card is called Skyline Weather Card (formerly Veðurkort). The bundle filename `dist/vedurkort-weather-card.js` and the repository name are intentionally unchanged, because existing Lovelace resources and HACS installs depend on them. Do not rename them. The legacy card type `custom:vedurkort-weather-card` must stay registered as a silent alias of `custom:skyline-weather-card`.

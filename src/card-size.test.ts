@@ -31,6 +31,8 @@ const baseConfig = (): VedurkortCardConfig => ({
   icon_style: "fill",
   animated_icons: true,
   background: "off",
+  seasonal_theme: "off",
+  seasonal_effects: true,
   show_current: true,
   smart_chips: false,
   show_sun: false,

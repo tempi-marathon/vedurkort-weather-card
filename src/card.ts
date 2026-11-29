@@ -9,6 +9,10 @@ import { resolvePollen } from "./pollen/resolve";
 import { conditionToScene, renderBackground } from "./backgrounds/scenes";
 import { computeCardSize } from "./card-size";
 import { cardStyles } from "./card-styles";
+import { resolveSeasonalTheme } from "./seasonal/registry";
+import { renderSeasonalLayer } from "./seasonal/render";
+import { buildDecoration } from "./seasonal/rules";
+import { msUntilNextLocalMidnight } from "./seasonal/theme";
 import {
   loadForecastChartModule,
 } from "./charts/chart-loader";
@@ -120,6 +124,13 @@ export class VedurkortWeatherCard extends LitElement {
   private _clockTimer: ReturnType<typeof setTimeout> | undefined;
   /** Hourly re-render so the clear-night moon icon follows the lunar phase. */
   private _moonIconTimer: ReturnType<typeof setInterval> | undefined;
+  /**
+   * Random start point (seconds) in the 120 s firework loop, fixed per card so
+   * several cards do not fire in sync and re-renders do not restart the loop.
+   */
+  private _fireworksOffsetS = Math.random() * 120;
+  /** One-shot timer to the next local midnight while the theme is `auto`. */
+  private _seasonTimer: ReturnType<typeof setTimeout> | undefined;
   /** Context of the last rendered current-weather section. */
   private _lastCurrentCtx: CurrentWeatherContext | undefined;
 
@@ -170,6 +181,11 @@ export class VedurkortWeatherCard extends LitElement {
   private readonly _onEffectsVisibilityChange = (): void => {
     this._effectsDocVisible = document.visibilityState === "visible";
     this._syncEffectsPaused();
+    if (this._effectsDocVisible && this._config?.seasonal_theme === "auto") {
+      // A throttled or sleeping tab may have missed the midnight timer.
+      this.requestUpdate();
+      this._syncSeasonTimer();
+    }
   };
   private readonly _onEffectsMotionChange = (): void => {
     this._effectsReducedMotion = this._effectsMotionQuery?.matches ?? false;
@@ -202,6 +218,25 @@ export class VedurkortWeatherCard extends LitElement {
     }
     this._forecastTab = null;
     this._syncClock();
+    this._syncSeasonTimer();
+  }
+
+  /**
+   * While the seasonal theme is `auto` and the card is on screen, re-render at
+   * each local midnight so a window boundary flips without a page reload.
+   * Forced and off themes never depend on a timer.
+   */
+  private _syncSeasonTimer(): void {
+    if (this._seasonTimer !== undefined) {
+      clearTimeout(this._seasonTimer);
+      this._seasonTimer = undefined;
+    }
+    if (!this.isConnected || this._config?.seasonal_theme !== "auto") return;
+    this._seasonTimer = setTimeout(() => {
+      this._seasonTimer = undefined;
+      this.requestUpdate();
+      this._syncSeasonTimer();
+    }, msUntilNextLocalMidnight(new Date()) + 1000);
   }
 
   /** Tick `_nowMs` on each minute while smart sun/moon chips can change. */
@@ -359,6 +394,7 @@ export class VedurkortWeatherCard extends LitElement {
     this._syncEffectsPaused();
     this._ensureMorePackObserver();
     this._syncClock();
+    this._syncSeasonTimer();
   }
 
   disconnectedCallback(): void {
@@ -376,6 +412,7 @@ export class VedurkortWeatherCard extends LitElement {
     this._effectsIntersectionObserver = undefined;
     this._teardownMorePackObserver();
     this._syncClock();
+    this._syncSeasonTimer();
     this._teardownForecast();
     this._destroyCharts();
     this._destroyMetricChart();
@@ -1455,6 +1492,13 @@ export class VedurkortWeatherCard extends LitElement {
       Date.now(),
     );
     const scene = conditionToScene(snap.condition, snap.isDay, escalate);
+    const seasonalDecoration = buildDecoration({
+      theme: resolveSeasonalTheme(this._config.seasonal_theme, new Date()),
+      scene,
+      condition: snap.condition,
+      effectsEnabled: this._config.seasonal_effects,
+      iconName,
+    });
 
     const bft = windSpeedToBeaufort(snap.windSpeed, snap.windSpeedUnit);
     const gustBft = windSpeedToBeaufort(snap.windGust, snap.windSpeedUnit);
@@ -1518,6 +1562,7 @@ export class VedurkortWeatherCard extends LitElement {
       config: this._config,
       snap,
       iconName,
+      seasonalIcon: seasonalDecoration?.icon ?? null,
       language,
       alerts,
       showAlertsStrip,
@@ -1551,6 +1596,11 @@ export class VedurkortWeatherCard extends LitElement {
           scene,
           snap.cloudCoverage,
         )}
+        ${seasonalDecoration
+          ? renderSeasonalLayer(seasonalDecoration, {
+              fireworksOffsetS: this._fireworksOffsetS,
+            })
+          : nothing}
         <div class="content">
           ${showNameHeader ? renderNameHeader(snap.name) : nothing}
           ${showCurrent

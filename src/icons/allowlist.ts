@@ -135,6 +135,7 @@ export const DETAIL_ICONS = [
   "wind-direction-sw",
   "wind-direction-w",
   "wind-direction-nw",
+  "beanie",
 ] as const;
 
 export const ICON_STYLES = ["fill", "flat", "line", "monochrome"] as const;

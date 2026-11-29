@@ -9,6 +9,8 @@ import {
   uvIndexIcon,
 } from "../icons/condition-map";
 import type { MeteoconName } from "../icons/allowlist";
+import { renderDecoratedMainIcon } from "../seasonal/render";
+import type { IconDecoration } from "../seasonal/rules";
 import { localize } from "../localize";
 import { tipWrap } from "../ui/tooltip";
 import {
@@ -49,6 +51,8 @@ export interface CurrentWeatherContext {
   config: VedurkortCardConfig;
   snap: WeatherSnapshot;
   iconName: MeteoconName;
+  /** Seasonal touch for the main icon (beanie, sparkle), when one applies. */
+  seasonalIcon?: IconDecoration | null;
   language: string | undefined;
   alerts: WeatherAlert[];
   showAlertsStrip: boolean;
@@ -717,7 +721,19 @@ export function renderCurrentWeatherSection(
           </div>
           <div class="condition">${ctx.conditionText}</div>
         </div>
-        <div class="main-icon" .innerHTML=${icon(ctx.iconName)}></div>
+        ${ctx.seasonalIcon
+          ? renderDecoratedMainIcon(
+              html`<div
+                class="main-icon"
+                .innerHTML=${icon(ctx.iconName)}
+              ></div>`,
+              ctx.seasonalIcon,
+              icon,
+            )
+          : html`<div
+              class="main-icon"
+              .innerHTML=${icon(ctx.iconName)}
+            ></div>`}
       </div>
 
       ${ctx.showAlertsStrip

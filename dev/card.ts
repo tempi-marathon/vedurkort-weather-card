@@ -1,0 +1,73 @@
+export {};
+// A single card with fake Home Assistant data and a fixed date, driven by
+// query parameters (see grid.ts). Dev-only.
+const q = new URLSearchParams(location.search);
+const at = Number(q.get("at")) || Date.now();
+const RealDate = Date;
+const offset = at - RealDate.now();
+
+// The card reads the clock for the season and the moon phase: freeze the date.
+class FixedDate extends RealDate {
+  constructor(...args: unknown[]) {
+    if (args.length === 0) super(RealDate.now() + offset);
+    else super(...(args as [number]));
+  }
+  static override now(): number {
+    return RealDate.now() + offset;
+  }
+}
+(globalThis as unknown as { Date: unknown }).Date = FixedDate;
+
+document.documentElement.classList.add(q.get("appearance") === "light" ? "light" : "dark");
+
+// Minimal stand-in for Home Assistant's <ha-card>.
+class HaCard extends HTMLElement {
+  constructor() {
+    super();
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>:host{display:block;position:relative;overflow:hidden;
+      background:var(--ha-card-background,var(--card-background-color,#fff));
+      color:var(--primary-text-color);border-radius:var(--ha-card-border-radius,12px);
+      box-shadow:0 1px 3px rgba(0,0,0,.3)}</style><slot></slot>`;
+  }
+}
+customElements.define("ha-card", HaCard);
+
+await import("../src/main");
+
+const night = q.get("state") === "clear-night";
+const hass = {
+  language: "en",
+  locale: { language: "en" },
+  config: { unit_system: { temperature: "°C", length: "km" } },
+  states: {
+    "weather.home": {
+      entity_id: "weather.home",
+      state: q.get("state") ?? "clear-night",
+      attributes: { temperature: 1, humidity: 90, wind_speed: 20, friendly_name: "Home" },
+    },
+    "sun.sun": {
+      entity_id: "sun.sun",
+      state: night ? "below_horizon" : "above_horizon",
+      attributes: {},
+    },
+  },
+  entities: {},
+  devices: {},
+  connection: { subscribeMessage: async () => () => undefined },
+  callWS: async () => ({}),
+};
+
+const card = document.createElement("skyline-weather-card") as HTMLElement & {
+  hass: unknown;
+  setConfig(c: Record<string, unknown>): void;
+};
+card.style.display = "block";
+card.style.width = `${Number(q.get("width")) || 420}px`;
+card.hass = hass;
+card.setConfig({
+  entity: "weather.home",
+  seasonal_theme: q.get("theme") ?? "christmas",
+  seasonal_effects: q.get("effects") !== "0",
+});
+document.getElementById("host")!.append(card);

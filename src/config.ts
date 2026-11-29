@@ -3,6 +3,11 @@ import {
   resolveChipOrder,
   type SmartChipId,
 } from "./sections/smart-chips";
+import {
+  normalizeSeasonalEffects,
+  normalizeSeasonalTheme,
+  type SeasonalThemeSetting,
+} from "./seasonal/theme";
 import type { ActionConfig } from "./types";
 import {
   WIND_SPEED_DISPLAY_UNITS,
@@ -94,6 +99,16 @@ export interface VedurkortCardConfig {
    * Legacy `animated_background` boolean migrates on load.
    */
   background: BackgroundMode;
+  /**
+   * Opt-in seasonal decorations: `off`, `auto` (by date, every theme the card
+   * knows about) or a specific theme. Independent of `background`.
+   */
+  seasonal_theme: SeasonalThemeSetting;
+  /**
+   * Motion effects of the active seasonal theme (today: New Year fireworks).
+   * No effect when the theme has none.
+   */
+  seasonal_effects: boolean;
   /** Current conditions (condition, temp, icon, detail chips). */
   show_current: boolean;
   /**
@@ -179,6 +194,8 @@ export const DEFAULT_CONFIG: Omit<VedurkortCardConfig, "entity"> = {
   icon_style: "fill",
   animated_icons: true,
   background: "off",
+  seasonal_theme: "off",
+  seasonal_effects: true,
   show_name: true,
   layout: "default",
   show_current: true,
@@ -296,6 +313,8 @@ function mergeConfigFields(
     layout: normalizeLayout(input.layout),
     animated_icons: input.animated_icons ?? DEFAULT_CONFIG.animated_icons,
     background,
+    seasonal_theme: normalizeSeasonalTheme(input.seasonal_theme),
+    seasonal_effects: normalizeSeasonalEffects(input.seasonal_effects),
     tap_action: input.tap_action,
     hold_action: input.hold_action,
     double_tap_action: input.double_tap_action,
