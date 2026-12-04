@@ -4,7 +4,7 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Lovelace-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Buy me a coffee](https://img.shields.io/badge/Donate-Buy%20me%20a%20coffee-red?style=for-the-badge&logo=kofi)]([https://www.buymeacoffee.com/clooos](https://ko-fi.com/tempi_marathon/tip))
+[![Buy me a coffee](https://img.shields.io/badge/Donate-Buy%20me%20a%20coffee-red?style=for-the-badge&logo=kofi)](https://ko-fi.com/tempi_marathon/tip)
 
 > **Formerly Veðurkort Weather Card.** Existing `custom:vedurkort-weather-card` configs keep working unchanged; new setups should use `custom:skyline-weather-card`. (Veðurkort is Icelandic for “weather card”.)
 
@@ -40,6 +40,7 @@ Optional [seasonal theme](docs/02-configuration.md#seasonal-theme) (Christmas an
 - Optional **pollen** chip via companion [Pollen](https://github.com/tempi-marathon/ha-pollen) (Europe / CAMS)
 - Localized UI (`en`, `nl`, `is`) — see [7. Localization](docs/07-localization.md)
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
 **Home Assistant 2023.9+** recommended for live forecasts (`weather/subscribe_forecast`).
@@ -51,6 +52,8 @@ Optional [seasonal theme](docs/02-configuration.md#seasonal-theme) (Christmas an
 3. Reload the browser (or refresh Lovelace resources), then **Add card** and search for **Skyline**
 
 On **Home Assistant 2026.11+**, install from **Settings → Marketplace**; the same button opens Marketplace after you upgrade.
+
+<!-- ha-marketplace:exclude-end -->
 
 Full guide (including resource paths): [1. Installation](docs/01-installation.md)
 
