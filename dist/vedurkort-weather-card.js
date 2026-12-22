@@ -15069,7 +15069,7 @@ var Ni, j1, Os, c3, h3, p3, u3, E0, Re, Ui, Bs, Rs, qi, t0, D4, E4, fe, ha, Gs, 
     },
     contains: function(e) {
       var t = this, i = 1, a = t._rect;
-      return e = A0(e, t.center(), -t._rotation), !(e.x < a.x - i || e.y < a.y - i || e.x > a.x + a.w + i * 2 || e.y > a.y + a.h + i * 2);
+      return e = A0(e, t.center(), -t._rotation), !(e.x < a.x - i || e.y < a.y - i || e.x > a.x + a.w + 2 || e.y > a.y + a.h + 2);
     },
     intersects: function(e) {
       var t = this._points(), i = e._points(), a = [Wt(t[0], t[1]), Wt(t[0], t[3])], r, n, s;
